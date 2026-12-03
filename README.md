@@ -1,3 +1,24 @@
+# RecompReady
+
+How far recompilation projects get, per platform and per project, build after build: compatibility levels computed
+from automated runs and player reports, the frame rate of nightly games, and test suites' pass rates. Live at
+https://recompready.scarletnx.dev.
+
+RecompReady is a fork of [EmuReady](https://github.com/Producdevity/EmuReady), made by
+[Producdevity](https://github.com/Producdevity) and its contributors, and runs on its site, data model and code.
+Like EmuReady it is free software under the GNU General Public License, version 3 or later (LICENSE). What the fork
+adds:
+
+- each project's kind: meta-recompilation, recompilation, per-game recompilation or translation layer, defined in
+  `src/features/recomp/types.ts`; the hosts it makes programs for, and a port's tool;
+- a Recompiles level below Loadable;
+- the progress page (`src/app/progress`) and the importer of automated runs (`scripts/scarlet-progress`);
+- its own name, mark and theme. No other project's logo is used.
+
+RecompReady is not EmuReady, and EmuReady's people do not run it. EmuReady's own README follows.
+
+---
+
 <div align="center">
 
 # EmuReady
