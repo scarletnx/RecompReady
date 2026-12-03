@@ -434,6 +434,7 @@ model Emulator {
   systems                System[]
   verifiedDevelopers     VerifiedDeveloper[]
   progressRuns           ProgressRun[]
+  runSources             RunSource[]
   // RecompReady: how the project gets a program onto the host, and the hosts it makes programs for, as the
   // project says it ("x86-64 and ARM64: Linux, Windows, macOS, Android, iOS")
   recompType             RecompType?
@@ -1515,4 +1516,42 @@ model ProgressRun {
   @@index([systemId, buildDate])
   @@index([emulatorId, buildDate])
   @@map("progress_runs")
+}
+
+// A project's index of runs in the open run format (docs/format), which the collector reads
+// (scripts/recomp-format/collect.ts): the project's slug in its files, and the emulator it is here.
+model RunSource {
+  id         String    @id @default(uuid())
+  project    String    @unique // the slug its runs say, as "scarletnx"
+  emulatorId String
+  indexUrl   String // where its recomp-runs-index/1 is
+  readAt     DateTime? // the last round that read it
+  error      String? // why the last round failed, NULL when it did not
+  emulator   Emulator  @relation(fields: [emulatorId], references: [id], onDelete: Cascade)
+  runs       TestRun[]
+
+  @@map("run_sources")
+}
+
+// One run of recomp-run/1, as its file holds it (data), with what the pages look it up by beside it.
+model TestRun {
+  id         String    @id @default(uuid())
+  sourceId   String
+  runId      String // the run's id in its project
+  sha256     String // its file's, as the index lists it
+  buildKind  String // main, pr, nightly or release
+  pr         Int?
+  commit     String
+  ranAt      DateTime
+  kind       String // suite or game
+  subjectKey String
+  machineKey String
+  data       Json // the whole run, recomp-run/1
+  fetchedAt  DateTime  @default(now())
+  source     RunSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, runId])
+  @@index([sourceId, pr])
+  @@index([sourceId, buildKind, ranAt])
+  @@map("test_runs")
 }

@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   init: vi.fn(),
   captureRequestError: vi.fn(),
   initializeServerOnce: vi.fn(),
+  startRunsCollector: vi.fn(),
 }))
 
 vi.mock('@sentry/nextjs', () => ({
@@ -11,6 +12,9 @@ vi.mock('@sentry/nextjs', () => ({
   captureRequestError: mocks.captureRequestError,
 }))
 vi.mock('./server/init', () => ({ initializeServerOnce: mocks.initializeServerOnce }))
+vi.mock('./features/recomp-format/server/collector', () => ({
+  startRunsCollector: mocks.startRunsCollector,
+}))
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -27,6 +31,16 @@ async function loadInstrumentation(runtime: string, enabled = true) {
 }
 
 describe('server instrumentation entry point', () => {
+  it('takes the runs of RECOMP_RUNS_DIR when it is set, and none without it', async () => {
+    vi.stubEnv('RECOMP_RUNS_DIR', '/var/lib/recompready/runs')
+    await (await loadInstrumentation('nodejs')).register()
+    expect(mocks.startRunsCollector).toHaveBeenCalledWith('/var/lib/recompready/runs')
+    vi.stubEnv('RECOMP_RUNS_DIR', '')
+    mocks.startRunsCollector.mockClear()
+    await (await loadInstrumentation('nodejs')).register()
+    expect(mocks.startRunsCollector).not.toHaveBeenCalled()
+  })
+
   it('initializes Sentry before starting Node server services', async () => {
     const instrumentation = await loadInstrumentation('nodejs')
     await instrumentation.register()
