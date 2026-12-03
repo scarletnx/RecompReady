@@ -135,6 +135,7 @@ function SystemBlock({ section }: { section: SystemSection }) {
           <SeriesLineChart
             series={section.suites.series}
             yLabel="% passed (higher is better)"
+            yMax={100}
             unit="%"
           />
           <Table
