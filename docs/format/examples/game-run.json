@@ -1,0 +1,44 @@
+{
+  "format": "recomp-run/1",
+  "id": "tracer-413",
+  "project": "scarletnx",
+  "kind": "game",
+  "build": {
+    "kind": "main",
+    "commit": "705f4ace1fa0397e080775b8e66c6284a1ef38ed",
+    "committed": "2026-12-03",
+    "branch": "main",
+    "repo": "https://github.com/scarletnx/ScarletNX"
+  },
+  "machine": {
+    "key": "pc",
+    "kind": "pc",
+    "os": "linux",
+    "os_version": "6.18.60",
+    "cpu": "AMD Ryzen 7 5800X3D",
+    "threads": 16,
+    "ram_gb": 32,
+    "gpu": "AMD Radeon RX 6700 XT",
+    "driver": "radv",
+    "driver_version": "Mesa 26.2.6"
+  },
+  "ran_at": "2026-12-03T22:30:00Z",
+  "seconds": 180,
+  "round": 2,
+  "outcome": "finished",
+  "game": {
+    "key": "game-0123abcd",
+    "version": "1.0.2",
+    "platform": "Switch",
+    "frames": {
+      "window_s": 5,
+      "fps": [0, 12.4, 58.9, 60, 59.8, 60],
+      "frame_ms_p50": 16.7,
+      "frame_ms_p99": 24.9
+    }
+  },
+  "cpu": {
+    "interval_s": 1,
+    "process_pct": [180.5, 240.1, 251.0]
+  }
+}
