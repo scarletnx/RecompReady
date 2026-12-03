@@ -1,0 +1,18 @@
+{
+  "format": "recomp-runs-index/1",
+  "project": "scarletnx",
+  "runs": [
+    {
+      "id": "tracer-412",
+      "url": "https://issues.scarletnx.dev/api/runs/tracer-412.json",
+      "sha256": "9f2b7c6d5e4f30a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d",
+      "sent": "2026-12-03T22:20:41Z"
+    },
+    {
+      "id": "tracer-413",
+      "url": "https://issues.scarletnx.dev/api/runs/tracer-413.json",
+      "sha256": "0a1b2c3d4e5f60718293a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5",
+      "sent": "2026-12-03T22:34:02Z"
+    }
+  ]
+}

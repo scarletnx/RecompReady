@@ -1,0 +1,57 @@
+{
+  "format": "recomp-run/1",
+  "id": "tracer-412",
+  "project": "scarletnx",
+  "kind": "suite",
+  "build": {
+    "kind": "pr",
+    "pr": 3197,
+    "commit": "8c258f661d75b1b70fda67f1fdaa1001652c6a9b",
+    "base": "705f4ace1fa0397e080775b8e66c6284a1ef38ed",
+    "committed": "2026-12-03",
+    "branch": "claude/draw-setup-gains",
+    "repo": "https://github.com/scarletnx/ScarletNX"
+  },
+  "machine": {
+    "key": "devola",
+    "kind": "pc",
+    "os": "freebsd",
+    "os_version": "16.0-CURRENT",
+    "cpu": "Intel Core i3-10100T",
+    "threads": 8,
+    "ram_gb": 16,
+    "gpu": "Intel UHD Graphics 630",
+    "driver": "anv",
+    "driver_version": "Mesa 26.1.8"
+  },
+  "ran_at": "2026-12-03T22:07:16Z",
+  "seconds": 729.8,
+  "round": 1,
+  "outcome": "finished",
+  "suite": {
+    "name": "amberlith",
+    "version": "1.2.0-7cde2e6",
+    "mode": "quick hooks graphics pace demo game fs",
+    "cases": [
+      { "suite": "clear", "name": "clear to opaque red", "result": "pass", "ms": 0.012 },
+      { "suite": "astc", "name": "a 4x4 block decodes", "result": "fail", "ms": null },
+      { "suite": "index", "name": "an indexed draw", "result": "crash" },
+      { "suite": "pace", "name": "a frame of 1000 draws", "result": "pass", "ms": 4.81 },
+      { "suite": "fs", "name": "a file of 64 MiB reads back", "result": "pass", "ms": 212.4 },
+      { "suite": "demo", "name": "the demo's scene draws", "result": "skip" }
+    ]
+  },
+  "cpu": {
+    "interval_s": 0.5,
+    "process_pct": [97.7, 101.3, 100.9, 54.2],
+    "threads": {
+      "main": [95.1, 98.0, 97.2, 40.3],
+      "gpu": [2.6, 3.3, 3.7, 13.9]
+    }
+  },
+  "memory": { "interval_s": 0.5, "rss_mib": [129.7, 135.1, 140.2, 141.0] },
+  "source": {
+    "url": "https://issues.scarletnx.dev/r/412/",
+    "log": "https://issues.scarletnx.dev/r/412/1.log"
+  }
+}
