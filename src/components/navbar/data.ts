@@ -16,4 +16,8 @@ export const navbarItems: NavbarItem[] = [
     href: '/pc-listings',
     label: 'PC',
   },
+  {
+    href: '/progress',
+    label: 'Progress',
+  },
 ]

@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest'
+import { buildSections, type ReportRow, type SuiteRow } from './progress'
+
+const report = (over: Partial<ReportRow> & { fields?: Record<string, unknown> }): ReportRow => ({
+  listingId: 'l1',
+  hostKind: 'pc',
+  emulator: 'ScarletNX',
+  systemId: 'sw',
+  systemName: 'Nintendo Switch',
+  gameId: 'g1',
+  gameTitle: 'Game One',
+  scaleLabel: 'Ingame',
+  hostLabel: 'Linux, GPU',
+  ...over,
+  fields: {
+    build: 'abcdef1',
+    branch: 'main',
+    build_date: '2026-12-01',
+    origin: 'tracer',
+    source: 'r',
+    ...over.fields,
+  },
+})
+
+const suite = (over: Partial<SuiteRow>): SuiteRow => ({
+  id: 's1',
+  emulator: 'xspe',
+  systemId: 'ps3',
+  systemName: 'Sony PlayStation 3',
+  hostLabel: 'PC, Linux, AMD Ryzen 5 7500F',
+  suiteBuild: '1.2.0',
+  buildCommit: 'be1c335',
+  buildBranch: 'main+#35',
+  buildDate: '2026-12-02',
+  passed: 833,
+  failed: 7,
+  skipped: 0,
+  details: { families: {}, baseline: null },
+  source: 'runs 1-5',
+  ...over,
+})
+
+describe('buildSections', () => {
+  const sections = buildSections(
+    [
+      report({}),
+      report({ listingId: 'l2', gameId: 'g2', gameTitle: 'Game Two', scaleLabel: 'Perfect' }),
+      report({
+        listingId: 'l3',
+        gameId: 'g3',
+        gameTitle: 'Branch Game',
+        fields: { branch: 'feat/x' },
+      }),
+      report({
+        listingId: 'l4',
+        gameId: 'g4',
+        gameTitle: 'Nightly Game',
+        scaleLabel: 'Playable',
+        fields: { origin: 'nightly', fps: 31.5, build_date: '2026-12-02' },
+      }),
+      report({ listingId: 'l5', hostKind: 'handheld', scaleLabel: 'Nothing' }),
+    ],
+    [suite({}), suite({ id: 's2', buildBranch: 'feat/y', buildDate: '2026-12-03' })],
+  )
+
+  it('makes one section per platform, by name', () => {
+    expect(sections.map((s) => s.systemName)).toEqual(['Nintendo Switch', 'Sony PlayStation 3'])
+  })
+
+  it("charts main's reports, lists a branch's without charting it", () => {
+    const sw = sections[0]
+    const pc = sw.hosts.find((h) => h.hostKind === 'pc')!
+    expect(pc.levels.map((l) => l.date)).toEqual(['2026-12-01', '2026-12-02'])
+    expect(pc.levels[0].games).toBe(2)
+    expect(pc.levels[1].games).toBe(3)
+    expect(pc.levels[1].counts.playable).toBe(1)
+    const branch = sw.evidence.find((e) => e.game === 'Branch Game')!
+    expect(branch.charted).toBe(false)
+    expect(sw.evidence).toHaveLength(5)
+  })
+
+  it('keeps phones apart from PCs', () => {
+    const phone = sections[0].hosts.find((h) => h.hostKind === 'handheld')!
+    expect(phone.levels[0].counts.nothing).toBe(1)
+  })
+
+  it('takes fps from the nightly runs only', () => {
+    const pc = sections[0].hosts.find((h) => h.hostKind === 'pc')!
+    expect(pc.fps).toHaveLength(1)
+    expect(pc.fps[0].points).toEqual([{ x: '2026-12-02', y: 31.5, label: '2026-12-02 abcdef1' }])
+  })
+
+  it("plots main's suite runs as a pass rate and leaves a branch's out", () => {
+    const ps3 = sections[1]
+    expect(ps3.suites.rows).toHaveLength(1)
+    expect(ps3.suites.rows[0].rate).toBeCloseTo(99.1667, 3)
+    expect(ps3.suites.series[0].points[0].y).toBe(99.17)
+  })
+})
