@@ -1,0 +1,35 @@
+{
+  "schema": "scarlet-progress/1",
+  "id": "fixture-tracer-206",
+  "kind": "game",
+  "emulator": "ScarletNX",
+  "system": "Nintendo Switch",
+  "build": {
+    "commit": "30b00b0",
+    "branch": "main",
+    "date": "2026-12-02"
+  },
+  "ran_at": "2026-12-02T07:00:20Z",
+  "source": {
+    "origin": "tracer",
+    "ref": "Tracer report 206"
+  },
+  "hardware": {
+    "kind": "pc",
+    "os": "WINDOWS",
+    "os_version": "Windows 11 25H2",
+    "cpu": "13th Gen Intel(R) Core(TM) i3-13100F",
+    "gpu": "AMD Radeon RX 6700 XT",
+    "ram_gb": 16
+  },
+  "game": {
+    "key": "game-fixture01",
+    "title": "Fixture game",
+    "level": "nothing",
+    "fps_median": null,
+    "frames": 0,
+    "seconds_drawing": 0,
+    "failure": "fatal vulkan: the GPU device was lost (driver reset or crash)",
+    "evidence": ["no frame drawn in 6.0 s"]
+  }
+}

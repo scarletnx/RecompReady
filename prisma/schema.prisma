@@ -293,12 +293,13 @@ model Device {
 }
 
 model System {
-  id             String     @id @default(uuid())
-  name           String     @unique
-  key            String?    @unique
+  id             String        @id @default(uuid())
+  name           String        @unique
+  key            String?       @unique
   tgdbPlatformId Int? // @deprecated TheGamesDB platform ID for image searching
   games          Game[]
   emulators      Emulator[]
+  progressRuns   ProgressRun[]
 }
 
 model Game {
@@ -432,6 +433,7 @@ model Emulator {
   customFieldCategories  CustomFieldCategory[]
   systems                System[]
   verifiedDevelopers     VerifiedDeveloper[]
+  progressRuns           ProgressRun[]
 }
 
 model PerformanceScale {
@@ -1470,4 +1472,34 @@ model GameFollow {
   @@index([userId])
   @@index([gameId])
   @@map("game_follows")
+}
+
+// A test suite's run on one build (Amberlith on an emulator): not a game, so not a listing. Written by
+// scripts/scarlet-progress/import.ts from the runner's records; the /progress page charts its pass rate.
+model ProgressRun {
+  id          String   @id // the record's own id, so importing a record twice updates it
+  suite       String // "amberlith"
+  suiteBuild  String? // the suite's own version, e.g. "1.2.0-d34caaf"
+  emulatorId  String
+  systemId    String
+  hostKind    String // "pc" or "handheld"
+  hostLabel   String // the machine in words, e.g. "PC, Linux, AMD Radeon RX 6700 XT"
+  buildCommit String
+  buildBranch String?
+  buildDate   DateTime
+  ranAt       DateTime
+  passed      Int
+  failed      Int
+  skipped     Int
+  details     Json // per family counts and the baseline summary, as the record has them
+  source      String // where the numbers come from: the run's folder or report
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  emulator Emulator @relation(fields: [emulatorId], references: [id], onDelete: Cascade)
+  system   System   @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
+  @@index([systemId, buildDate])
+  @@index([emulatorId, buildDate])
+  @@map("progress_runs")
 }

@@ -1,0 +1,36 @@
+{
+  "schema": "scarlet-progress/1",
+  "id": "fixture-tracer-205",
+  "kind": "game",
+  "emulator": "ScarletNX",
+  "system": "Nintendo Switch",
+  "build": {
+    "commit": "6923764",
+    "branch": "nightly-2026-12-01",
+    "date": "2026-12-01"
+  },
+  "ran_at": "2026-12-01T12:35:34Z",
+  "source": {
+    "origin": "tracer",
+    "ref": "Tracer report 205"
+  },
+  "hardware": {
+    "kind": "handheld",
+    "brand": null,
+    "model": null,
+    "soc": "SM8150",
+    "gpu": "Turnip Adreno (TM) 640",
+    "os_version": "Android 13",
+    "ram_gb": 5
+  },
+  "game": {
+    "key": "game-fixture01",
+    "title": "Fixture game",
+    "level": "menus",
+    "fps_median": 20.0,
+    "frames": 1470,
+    "seconds_drawing": 60,
+    "failure": "fatal vulkan: could not complete ownership readback",
+    "evidence": ["drew 1470 frames over 60 s, 20.0 fps median"]
+  }
+}

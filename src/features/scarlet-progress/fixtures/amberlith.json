@@ -1,0 +1,49 @@
+{
+  "schema": "scarlet-progress/1",
+  "id": "fixture-nightly-scarletnx-amberlith",
+  "kind": "amberlith",
+  "emulator": "ScarletNX",
+  "system": "Nintendo Switch",
+  "build": {
+    "commit": "30b00b0",
+    "branch": "main",
+    "date": "2026-12-02"
+  },
+  "ran_at": "2026-12-02T23:00:00Z",
+  "source": {
+    "origin": "nightly",
+    "ref": "nightly 2026-12-02 scarletnx-amberlith"
+  },
+  "hardware": {
+    "kind": "pc",
+    "os": "LINUX",
+    "os_version": "Gentoo Linux",
+    "cpu": "AMD Ryzen 5 7500F",
+    "gpu": "AMD Radeon RX 6700 XT",
+    "ram_gb": 30
+  },
+  "amberlith": {
+    "version": "1.2.0-d34caaf",
+    "pass": 860,
+    "fail": 8,
+    "skipped": 4,
+    "families": {
+      "cpu": {
+        "pass": 400,
+        "fail": 2
+      },
+      "gpu": {
+        "pass": 460,
+        "fail": 6
+      }
+    },
+    "baseline": {
+      "name": "scarletnx",
+      "compared": 300,
+      "slower": 1,
+      "faster": 2,
+      "too_few": 10,
+      "samples": 3
+    }
+  }
+}
