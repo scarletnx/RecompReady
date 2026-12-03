@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { FooterAppLinks } from '@/components/footer/components/FooterAppLinks'
 import { FooterKofiButton } from '@/components/footer/components/FooterKofiButton'
 import { FooterLink } from '@/components/footer/components/FooterLink'
 import { FooterPatreonButton } from '@/components/footer/components/FooterPatreonButton'
@@ -36,26 +35,24 @@ function Footer() {
             <div className="md:col-span-2">
               <div className="mb-6">
                 <h3 className="text-3xl font-black bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-purple-400 dark:to-blue-600 bg-clip-text text-transparent mb-3">
-                  EmuReady
+                  RecompReady
                 </h3>
                 <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed max-w-md">
-                  Know before you load. The ultimate community-driven platform for emulation
-                  compatibility reports.
+                  Compatibility and progress of recompilation projects, from automated runs and
+                  player reports. A fork of{' '}
+                  <a className="underline" href="https://github.com/Producdevity/EmuReady">
+                    EmuReady
+                  </a>{' '}
+                  by Producdevity, under the GPL.
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3">
-                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-500 dark:text-gray-400">
-                  Apps
-                </span>
-                <FooterAppLinks />
-              </div>
               <div className="flex items-center gap-3 flex-wrap">
                 <a
                   href={env.GITHUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="EmuReady GitHub"
+                  aria-label="EmuReady on GitHub, the project RecompReady is a fork of"
                   className="inline-flex items-center justify-center p-3 rounded-lg bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all duration-200 hover:scale-105"
                   onClick={() => {
                     analytics.contentDiscovery.externalLinkClicked({
@@ -181,7 +178,8 @@ function Footer() {
           <div className="relative pt-8 border-t border-gray-200/50 dark:border-gray-700/50">
             <div className="text-center">
               <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
-                &copy; {mounted ? `${copyrightYear} ` : ''}EmuReady. All rights reserved.
+                &copy; {mounted ? `${copyrightYear} ` : ''}RecompReady, built on EmuReady by
+                Producdevity and its contributors. GPL-3.0-or-later.
               </p>
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50">
                 <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />

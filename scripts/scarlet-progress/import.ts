@@ -31,17 +31,30 @@ const RUNNER = {
   name: 'ScarletNX progress runner',
 }
 
+// Our own projects. Their type is DraVee's word (T746); the descriptions are the projects' own.
 const EMULATORS: Record<
   ProgressRecord['emulator'],
-  { description: string; repositoryUrl: string | null }
+  {
+    description: string
+    repositoryUrl: string
+    recompType: 'META_RECOMPILATION' | 'RECOMPILATION'
+    targets: string
+    builtWith: null
+  }
 > = {
   ScarletNX: {
-    description: 'A static ARM64 to x86 recompiler with a translation layer for the console.',
+    description: 'Static ARM64 to x86 recompiler, with a translation layer for the console.',
     repositoryUrl: 'https://github.com/scarletnx/ScarletNX',
+    recompType: 'RECOMPILATION',
+    targets: 'x86-64 and ARM64: Linux, Windows, macOS, Android, iOS',
+    builtWith: null,
   },
   xspe: {
-    description: 'A static recompiler for the PlayStation family, PS3 first.',
-    repositoryUrl: null,
+    description: 'Meta-recompiler in CLISP.',
+    repositoryUrl: 'https://github.com/scarletnx/xspe',
+    recompType: 'META_RECOMPILATION',
+    targets: 'x86-64: Linux',
+    builtWith: null,
   },
 }
 
@@ -61,6 +74,25 @@ const FIELDS = [
   },
   { name: 'origin', label: 'Origin', type: 'TEXT' as const },
   { name: 'source', label: 'Evidence from', type: 'TEXT' as const },
+  { name: 'game_version', label: 'Game version', type: 'TEXT' as const },
+  {
+    name: 'recompile_seconds',
+    label: 'Recompile time',
+    type: 'RANGE' as const,
+    rangeMin: 0,
+    rangeMax: 86400,
+    rangeUnit: 's',
+    rangeDecimals: 0,
+  },
+  {
+    name: 'output_mb',
+    label: 'Recompiled output',
+    type: 'RANGE' as const,
+    rangeMin: 0,
+    rangeMax: 1000000,
+    rangeUnit: 'MB',
+    rangeDecimals: 1,
+  },
 ]
 
 function collect(paths: string[]): string[] {
@@ -135,7 +167,7 @@ async function emulatorId(
   const meta = EMULATORS[name]
   const row = await tx.emulator.upsert({
     where: { name },
-    update: { systems: { connect: { id: sysId } } },
+    update: { ...meta, systems: { connect: { id: sysId } } },
     create: { name, ...meta, systems: { connect: { id: sysId } } },
   })
   for (const [order, f] of FIELDS.entries()) {
@@ -204,6 +236,11 @@ function fieldValues(record: GameRecord): Record<string, Prisma.InputJsonValue> 
     source: record.source.ref,
   }
   if (record.game.fps_median !== null) values.fps = Math.round(record.game.fps_median * 10) / 10
+  if (record.game.version) values.game_version = record.game.version
+  if (record.game.recompile) {
+    values.recompile_seconds = Math.round(record.game.recompile.seconds)
+    values.output_mb = Math.round(record.game.recompile.output_mb * 10) / 10
+  }
   return values
 }
 

@@ -8,13 +8,23 @@ import { z } from 'zod'
 export const RECORD_SCHEMA = 'scarlet-progress/1'
 
 // Ordered from worst to best: a level's index is its rank.
-export const LEVELS = ['nothing', 'boots', 'menus', 'in-game', 'playable', 'perfect'] as const
+export const LEVELS = [
+  'nothing',
+  'recompiles',
+  'boots',
+  'menus',
+  'in-game',
+  'playable',
+  'perfect',
+] as const
 export type Level = (typeof LEVELS)[number]
 
-// EmuReady's performance scale labels (prisma/seeders/performanceScalesSeeder.ts). Great and Poor are
-// left unused: no evidence the runner reads tells them from Playable and In-game.
+// EmuReady's performance scale labels (prisma/seeders/performanceScalesSeeder.ts), and Recompiles, ours, between
+// Loadable and Nothing (scripts/scarlet-progress/seed-reference.ts). Great and Poor are left unused: no evidence
+// the runner reads tells them from Playable and In-game.
 export const LEVEL_TO_SCALE: Record<Level, string> = {
   nothing: 'Nothing',
+  recompiles: 'Recompiles',
   boots: 'Loadable',
   menus: 'Intro',
   'in-game': 'Ingame',
@@ -98,6 +108,16 @@ export const gameRecordSchema = z
         seconds_drawing: z.number().min(0).nullable(),
         failure: z.string().max(300).nullable(),
         evidence: z.array(z.string().min(1).max(300)).min(1).max(12),
+        // Optional: records written before RecompReady have neither.
+        version: z.string().min(1).max(40).nullable().optional(),
+        recompile: z
+          .object({
+            seconds: z.number().min(0).max(86400),
+            output_mb: z.number().min(0).max(1_000_000),
+          })
+          .strict()
+          .nullable()
+          .optional(),
       })
       .strict(),
   })

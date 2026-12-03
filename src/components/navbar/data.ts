@@ -9,15 +9,19 @@ export const navbarItems: NavbarItem[] = [
     label: 'Home',
   },
   {
+    href: '/progress',
+    label: 'Progress',
+  },
+  {
     href: '/listings',
-    label: 'Handheld',
+    label: 'Phone',
   },
   {
     href: '/pc-listings',
     label: 'PC',
   },
   {
-    href: '/progress',
-    label: 'Progress',
+    href: '/about',
+    label: 'About',
   },
 ]

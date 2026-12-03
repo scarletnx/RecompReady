@@ -1,0 +1,6 @@
+-- CreateEnum
+CREATE TYPE "RecompType" AS ENUM ('META_RECOMPILATION', 'RECOMPILATION', 'PER_GAME_RECOMPILATION', 'TRANSLATION_LAYER');
+
+-- AlterTable
+ALTER TABLE "Emulator" ADD COLUMN     "recompType" "RecompType",
+ADD COLUMN     "targets" TEXT;

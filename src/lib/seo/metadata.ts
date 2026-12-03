@@ -1,9 +1,10 @@
 import { escape } from 'html-escaper'
 import { type Metadata } from 'next'
 
-const appName = 'EmuReady'
+const appName = 'RecompReady'
 const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.emuready.com'
-const appDescription = 'Find the perfect emulator settings for your games and devices'
+const appDescription =
+  'Compatibility and progress of recompilation projects, per platform and per project, from automated runs and player reports'
 
 export const siteConfig = {
   name: appName,

@@ -1,11 +1,11 @@
 'use client'
 
 import { useUser, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs'
-import { Menu, X, Search } from 'lucide-react'
+import { Cpu, Menu, X, Search } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useCallback, useEffect } from 'react'
-import { LogoIcon, LoadingIcon } from '@/components/icons'
+import { LoadingIcon } from '@/components/icons'
 import NotificationCenter from '@/components/notifications/NotificationCenter'
 import { ThemeToggle } from '@/components/ui'
 import useMounted from '@/hooks/useMounted'
@@ -95,15 +95,17 @@ function Navbar() {
           <div className="flex items-center space-x-4">
             <Link href="/" className="flex items-center space-x-3 group">
               <div className="relative">
-                <LogoIcon animation />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 text-white">
+                  <Cpu className="h-6 w-6" aria-hidden="true" />
+                </div>
                 <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm" />
               </div>
               <div className="hidden lg:block">
                 <span className="text-2xl font-black bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-purple-400 dark:to-blue-600 bg-clip-text text-transparent tracking-tight">
-                  EmuReady
+                  RecompReady
                 </span>
                 <p className="font-medium text-xs text-gray-500 dark:text-gray-400 -mt-1">
-                  Know before you load
+                  Recompilation progress
                 </p>
               </div>
             </Link>

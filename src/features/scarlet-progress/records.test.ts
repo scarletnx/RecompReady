@@ -101,6 +101,32 @@ describe('parseRecord', () => {
   })
 })
 
+describe('RecompReady fields', () => {
+  it('takes a game version and a recompile, and a record written before them still reads', () => {
+    const now = {
+      ...game,
+      game: {
+        ...game.game,
+        level: 'recompiles',
+        version: '1.0.0',
+        recompile: { seconds: 312, output_mb: 41.5 },
+      },
+    }
+    const parsed = parseRecord(now, 'now.json')
+    if (parsed.kind !== 'game') throw new Error('game expected')
+    expect(parsed.game.recompile).toEqual({ seconds: 312, output_mb: 41.5 })
+    expect(LEVEL_TO_SCALE[parsed.game.level]).toBe('Recompiles')
+    const old = parseRecord(game, 'old.json')
+    if (old.kind !== 'game') throw new Error('game expected')
+    expect(old.game.version).toBeUndefined()
+  })
+
+  it('refuses a recompile with a field it does not know', () => {
+    const bad = { ...game, game: { ...game.game, recompile: { seconds: 1, output_mb: 1, ram: 2 } } }
+    expect(() => parseRecord(bad, 'bad.json')).toThrow(/game\.recompile/)
+  })
+})
+
 describe('recordUuid', () => {
   it('is stable and a v5-shaped UUID', () => {
     const a = recordUuid('tracer-205')

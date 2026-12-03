@@ -1,5 +1,6 @@
 import { prisma } from '@/server/db'
 import { buildSections, PROGRESS_EMULATORS, type ReportRow, type SuiteRow } from './progress'
+import type { RecompType } from '@orm'
 
 const OS_NAMES = {
   WINDOWS: 'Windows',
@@ -95,4 +96,38 @@ export async function loadProgressSections() {
   }))
 
   return buildSections(reports, suites)
+}
+
+export interface ProjectFacts {
+  name: string
+  recompType: RecompType
+  description: string | null
+  targets: string | null
+  repositoryUrl: string | null
+  builtWith: string | null
+  platforms: string[]
+}
+
+// Every project with a recompilation type: ours with their reports, the others with their public facts only.
+export async function loadProjects(): Promise<ProjectFacts[]> {
+  const rows = await prisma.emulator.findMany({
+    where: { recompType: { not: null } },
+    include: { systems: { select: { name: true } } },
+    orderBy: { name: 'asc' },
+  })
+  return rows.flatMap((r) =>
+    r.recompType
+      ? [
+          {
+            name: r.name,
+            recompType: r.recompType,
+            description: r.description,
+            targets: r.targets,
+            repositoryUrl: r.repositoryUrl,
+            builtWith: r.builtWith,
+            platforms: r.systems.map((x) => x.name).sort(),
+          },
+        ]
+      : [],
+  )
 }

@@ -2,9 +2,9 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'EmuReady - Emulator Compatibility Database',
-    short_name: 'EmuReady',
-    description: 'Find the perfect emulator settings for your games and devices',
+    name: 'RecompReady - Recompilation Progress',
+    short_name: 'RecompReady',
+    description: 'Compatibility and progress of recompilation projects',
     start_url: '/',
     display: 'standalone',
     background_color: '#101827',

@@ -434,6 +434,19 @@ model Emulator {
   systems                System[]
   verifiedDevelopers     VerifiedDeveloper[]
   progressRuns           ProgressRun[]
+  // RecompReady: how the project gets a program onto the host, and the hosts it makes programs for, as the
+  // project says it ("x86-64 and ARM64: Linux, Windows, macOS, Android, iOS")
+  recompType             RecompType?
+  targets                String?
+  // A port's tool, by the tool's own project name ("N64Recomp"): the project it was built with
+  builtWith              String?
+}
+
+enum RecompType {
+  META_RECOMPILATION
+  RECOMPILATION
+  PER_GAME_RECOMPILATION
+  TRANSLATION_LAYER
 }
 
 model PerformanceScale {

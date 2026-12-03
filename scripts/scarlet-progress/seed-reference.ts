@@ -6,6 +6,7 @@
  *   pnpm exec tsx scripts/scarlet-progress/seed-reference.ts
  */
 import { createPrismaClient } from '@/server/prisma-client'
+import { PROJECTS } from './projects'
 import performanceScalesSeeder from '../../prisma/seeders/performanceScalesSeeder'
 import permissionsSeeder from '../../prisma/seeders/permissionsSeeder'
 import systemsSeeder from '../../prisma/seeders/systemsSeeder'
@@ -14,6 +15,10 @@ import systemsSeeder from '../../prisma/seeders/systemsSeeder'
 // maker's name. The records name the platform this way too.
 export const SYSTEM_RENAMES: Record<string, string> = {
   'Nintendo Switch': 'Switch',
+  'Nintendo Switch 2': 'Switch 2',
+  'Nintendo 64': 'N64',
+  'Microsoft Xbox 360': 'Xbox 360',
+  'Sony PlayStation 4': 'PS4',
   'Nintendo 3DS': '3DS',
   'Nintendo Game Boy Advance': 'GBA',
   'Sony PlayStation': 'PS1',
@@ -39,12 +44,48 @@ async function renameSystems() {
   }
 }
 
+// RecompReady's level below Loadable: the program recompiled but drew nothing. EmuReady's seeder ranks Nothing 8;
+// this puts Recompiles at 8 and Nothing at 9 after it, every run.
+async function recompilesLevel() {
+  await prisma.performanceScale.upsert({
+    where: { label: 'Recompiles' },
+    update: { rank: 8, description: 'Recompiles, but draws nothing.' },
+    create: { label: 'Recompiles', rank: 8, description: 'Recompiles, but draws nothing.' },
+  })
+  await prisma.performanceScale.update({ where: { label: 'Nothing' }, data: { rank: 9 } })
+}
+
+// The other projects, public facts only; a platform EmuReady does not have is made (Game Boy).
+async function seedProjects() {
+  for (const p of PROJECTS) {
+    const systems = []
+    for (const name of p.platforms) {
+      systems.push(await prisma.system.upsert({ where: { name }, update: {}, create: { name } }))
+    }
+    const data = {
+      recompType: p.recompType,
+      targets: p.targets,
+      repositoryUrl: p.repositoryUrl,
+      description: p.description,
+      builtWith: p.builtWith ?? null,
+    }
+    await prisma.emulator.upsert({
+      where: { name: p.name },
+      update: { ...data, systems: { set: systems.map((x) => ({ id: x.id })) } },
+      create: { name: p.name, ...data, systems: { connect: systems.map((x) => ({ id: x.id })) } },
+    })
+  }
+  console.info(`projects: ${PROJECTS.length} listed with their public facts`)
+}
+
 async function main() {
   // EmuReady's seeder upserts by name: on a database whose systems we renamed it would add the old names back.
   if ((await prisma.system.count()) === 0) await systemsSeeder(prisma)
   else console.info("systems: the database has them already, EmuReady's seeder not run")
   await renameSystems()
   await performanceScalesSeeder(prisma)
+  await recompilesLevel()
+  await seedProjects()
   await permissionsSeeder(prisma)
 }
 
