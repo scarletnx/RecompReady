@@ -143,8 +143,19 @@ function formatContentSecurityPolicyDirective(directive: {
   return [directive.name, ...directive.sources].join(' ')
 }
 
+// An instance served over plain http (a LAN prototype: NEXT_PUBLIC_APP_URL=http://...) cannot upgrade its own
+// requests: the browser would fetch every script and stylesheet over https and the page would load bare.
+const HTTP_ONLY_DROPPED_DIRECTIVES = new Set([
+  'block-all-mixed-content',
+  'upgrade-insecure-requests',
+])
+const SERVED_OVER_HTTP = (process.env.NEXT_PUBLIC_APP_URL ?? '').startsWith('http://')
+
 function createContentSecurityPolicy(): string {
-  return contentSecurityPolicyDirectives.map(formatContentSecurityPolicyDirective).join('; ')
+  return contentSecurityPolicyDirectives
+    .filter((d) => !(SERVED_OVER_HTTP && HTTP_ONLY_DROPPED_DIRECTIVES.has(d.name)))
+    .map(formatContentSecurityPolicyDirective)
+    .join('; ')
 }
 
 const nextConfig: NextConfig = {

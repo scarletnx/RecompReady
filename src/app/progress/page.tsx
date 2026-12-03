@@ -1,5 +1,6 @@
 import { type Metadata } from 'next'
 import Link from 'next/link'
+import { connection } from 'next/server'
 import { LevelStackChart } from '@/components/ui/charts/LevelStackChart'
 import { SeriesLineChart } from '@/components/ui/charts/SeriesLineChart'
 import { loadProgressSections } from '@/features/scarlet-progress/load'
@@ -10,8 +11,6 @@ import {
   type SystemSection,
 } from '@/features/scarlet-progress/progress'
 import { generatePageMetadata } from '@/lib/seo/metadata'
-
-export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = generatePageMetadata(
   'Progress',
@@ -35,6 +34,8 @@ const LEVEL_RULES: [string, string][] = [
 ]
 
 export default async function ProgressPage() {
+  // Rendered per request: the records change with every import, so nothing of it is prerendered at build.
+  await connection()
   const sections = await loadProgressSections()
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
