@@ -34,9 +34,7 @@ function Footer() {
             {/* Brand Section */}
             <div className="md:col-span-2">
               <div className="mb-6">
-                <h3 className="text-3xl font-black bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-purple-400 dark:to-blue-600 bg-clip-text text-transparent mb-3">
-                  RecompReady
-                </h3>
+                <h3 className="mb-3 text-3xl font-black text-foreground">RecompReady</h3>
                 <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed max-w-md">
                   Compatibility and progress of recompilation projects, from automated runs and
                   player reports. A fork of{' '}

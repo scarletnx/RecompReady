@@ -1,7 +1,8 @@
 'use client'
 
 import { useUser, SignInButton, SignUpButton, UserButton } from '@clerk/nextjs'
-import { Cpu, Menu, X, Search } from 'lucide-react'
+import { Menu, X, Search } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useCallback, useEffect } from 'react'
@@ -95,13 +96,11 @@ function Navbar() {
           <div className="flex items-center space-x-4">
             <Link href="/" className="flex items-center space-x-3 group">
               <div className="relative">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 text-white">
-                  <Cpu className="h-6 w-6" aria-hidden="true" />
-                </div>
+                <Image src="/brand/recompready-mark.svg" alt="" width={40} height={40} priority />
                 <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm" />
               </div>
               <div className="hidden lg:block">
-                <span className="text-2xl font-black bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 dark:from-blue-400 dark:via-purple-400 dark:to-blue-600 bg-clip-text text-transparent tracking-tight">
+                <span className="text-2xl font-black tracking-tight text-foreground">
                   RecompReady
                 </span>
                 <p className="font-medium text-xs text-gray-500 dark:text-gray-400 -mt-1">

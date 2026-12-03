@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <rect width="1200" height="630" fill="#E2DDC9"/>
+  <rect x="24" y="24" width="1152" height="582" fill="none" stroke="#BFB89F" stroke-width="2"/>
+  <g transform="translate(110 175) scale(4.4)">
+    <rect x="2" y="2" width="60" height="60" rx="10" fill="#DAD4BB" stroke="#4A463D" stroke-width="3"/>
+    <rect x="11" y="13" width="17" height="17" fill="none" stroke="#4A463D" stroke-width="3.5"/>
+    <path d="M30 21.5 H39" stroke="#9A4A3A" stroke-width="3.5"/>
+    <path d="M35.5 16 L41 21.5 L35.5 27" fill="none" stroke="#9A4A3A" stroke-width="3.5"/>
+    <rect x="43" y="13" width="10" height="17" fill="#4A463D"/>
+    <path d="M11 42 H53" stroke="#4A463D" stroke-width="3.5"/>
+    <path d="M11 50 H36" stroke="#8A8371" stroke-width="3.5"/>
+  </g>
+  <text x="440" y="300" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="88" font-weight="700" fill="#4A463D">RecompReady</text>
+  <text x="444" y="370" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="34" fill="#65604F">Recompilation progress,</text>
+  <text x="444" y="415" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="34" fill="#65604F">per platform and per project</text>
+</svg>

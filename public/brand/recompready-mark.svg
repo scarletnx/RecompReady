@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RecompReady">
+  <!-- RecompReady's mark: a source block, an arrow, the native block it becomes, and two report lines. Original. -->
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="#DAD4BB" stroke="#4A463D" stroke-width="3"/>
+  <rect x="11" y="13" width="17" height="17" fill="none" stroke="#4A463D" stroke-width="3.5"/>
+  <path d="M30 21.5 H39" stroke="#9A4A3A" stroke-width="3.5"/>
+  <path d="M35.5 16 L41 21.5 L35.5 27" fill="none" stroke="#9A4A3A" stroke-width="3.5" stroke-linejoin="miter"/>
+  <rect x="43" y="13" width="10" height="17" fill="#4A463D"/>
+  <path d="M11 42 H53" stroke="#4A463D" stroke-width="3.5"/>
+  <path d="M11 50 H36" stroke="#8A8371" stroke-width="3.5"/>
+</svg>
