@@ -3,7 +3,7 @@
   "id": "fixture-tracer-205",
   "kind": "game",
   "emulator": "ScarletNX",
-  "system": "Nintendo Switch",
+  "system": "Switch",
   "build": {
     "commit": "6923764",
     "branch": "nightly-2026-12-01",

@@ -3,7 +3,7 @@
   "id": "fixture-nightly-scarletnx-amberlith",
   "kind": "amberlith",
   "emulator": "ScarletNX",
-  "system": "Nintendo Switch",
+  "system": "Switch",
   "build": {
     "commit": "30b00b0",
     "branch": "main",

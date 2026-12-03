@@ -6,7 +6,7 @@ const report = (over: Partial<ReportRow> & { fields?: Record<string, unknown> })
   hostKind: 'pc',
   emulator: 'ScarletNX',
   systemId: 'sw',
-  systemName: 'Nintendo Switch',
+  systemName: 'Switch',
   gameId: 'g1',
   gameTitle: 'Game One',
   scaleLabel: 'Ingame',
@@ -26,7 +26,7 @@ const suite = (over: Partial<SuiteRow>): SuiteRow => ({
   id: 's1',
   emulator: 'xspe',
   systemId: 'ps3',
-  systemName: 'Sony PlayStation 3',
+  systemName: 'PS3',
   hostLabel: 'PC, Linux, AMD Ryzen 5 7500F',
   suiteBuild: '1.2.0',
   buildCommit: 'be1c335',
@@ -63,12 +63,14 @@ describe('buildSections', () => {
     [suite({}), suite({ id: 's2', buildBranch: 'feat/y', buildDate: '2026-12-03' })],
   )
 
+  const named = (name: string) => sections.find((s) => s.systemName === name)!
+
   it('makes one section per platform, by name', () => {
-    expect(sections.map((s) => s.systemName)).toEqual(['Nintendo Switch', 'Sony PlayStation 3'])
+    expect(sections.map((s) => s.systemName)).toEqual(['PS3', 'Switch'])
   })
 
   it("charts main's reports, lists a branch's without charting it", () => {
-    const sw = sections[0]
+    const sw = named('Switch')
     const pc = sw.hosts.find((h) => h.hostKind === 'pc')!
     expect(pc.levels.map((l) => l.date)).toEqual(['2026-12-01', '2026-12-02'])
     expect(pc.levels[0].games).toBe(2)
@@ -80,18 +82,18 @@ describe('buildSections', () => {
   })
 
   it('keeps phones apart from PCs', () => {
-    const phone = sections[0].hosts.find((h) => h.hostKind === 'handheld')!
+    const phone = named('Switch').hosts.find((h) => h.hostKind === 'handheld')!
     expect(phone.levels[0].counts.nothing).toBe(1)
   })
 
   it('takes fps from the nightly runs only', () => {
-    const pc = sections[0].hosts.find((h) => h.hostKind === 'pc')!
+    const pc = named('Switch').hosts.find((h) => h.hostKind === 'pc')!
     expect(pc.fps).toHaveLength(1)
     expect(pc.fps[0].points).toEqual([{ x: '2026-12-02', y: 31.5, label: '2026-12-02 abcdef1' }])
   })
 
   it("plots main's suite runs as a pass rate and leaves a branch's out", () => {
-    const ps3 = sections[1]
+    const ps3 = named('PS3')
     expect(ps3.suites.rows).toHaveLength(1)
     expect(ps3.suites.rows[0].rate).toBeCloseTo(99.1667, 3)
     expect(ps3.suites.series[0].points[0].y).toBe(99.17)
