@@ -181,10 +181,9 @@ function GroupBlock({ group, pr }: { group: Group; pr: number }) {
         <ul className="list-disc pl-6 text-sm">
           <li>{group.changed.length} case(s) changed result</li>
           <li>
-            timed cases: {faster} faster, {slower} slower, {group.timedSame} the same within the
-            noise, {group.timedOneRound} not judged as a side has one round (ms, lower is better;
-            faster or slower only when each side has 2 runs or more and no run of one side overlaps
-            the other&apos;s)
+            {`timed cases: ${faster} faster, ${slower} slower, ${group.timedSame} the same within the noise, ` +
+              `${group.timedOneRound} not judged as a side has one round (ms, lower is better; faster or ` +
+              "slower only when each side has 2 runs or more and no run of one side overlaps the other's)"}
           </li>
           {group.unstable.length > 0 && (
             <li>{group.unstable.length} case(s) unstable within a side</li>
