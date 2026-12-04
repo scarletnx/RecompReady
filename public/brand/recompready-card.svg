@@ -11,6 +11,5 @@
     <path d="M11 50 H36" stroke="#8A8371" stroke-width="3.5"/>
   </g>
   <text x="440" y="300" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="88" font-weight="700" fill="#4A463D">RecompReady</text>
-  <text x="444" y="370" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="34" fill="#65604F">Recompilation progress,</text>
-  <text x="444" y="415" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="34" fill="#65604F">per platform and per project</text>
+  <text x="444" y="370" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-size="34" fill="#65604F">Know before you recompile</text>
 </svg>

@@ -104,7 +104,7 @@ function Navbar() {
                   RecompReady
                 </span>
                 <p className="font-medium text-xs text-muted-foreground -mt-1">
-                  Recompilation progress
+                  Know before you recompile
                 </p>
               </div>
             </Link>
