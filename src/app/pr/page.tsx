@@ -17,7 +17,7 @@ export default async function PrListPage() {
   await connection()
   const projects = await loadPrList()
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-8 px-4 py-8">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold">Pull requests</h1>
         <p className="text-muted-foreground">
