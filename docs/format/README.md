@@ -108,6 +108,13 @@ said in RecompReady's log, and taken at a later round once it holds. A run gone 
 ScarletNX's runs come so: Tracer, the bot its agents send their logs to, writes each as a recomp-run/1 file and lists
 it in its index.
 
+Here, the host that can reach the indexes downloads each project's into a folder of its own,
+`sh scripts/recomp-format/fetch.sh INDEX_URL DIR/<project>` (only the runs whose SHA-256 changed), and the app takes
+them from `DIR` every 10 minutes when `RECOMP_RUNS_DIR` names it (`pnpm recomp:collect DIR` does one round by hand). A
+project is added once, `pnpm recomp:source --add PROJECT EMULATOR INDEX_URL`; `pnpm recomp:source --list` says when
+each was read and why its last round failed. A pull request's runs are at `/pr/<project>/<number>`, beside main's, and
+`/pr` lists them; `/api/runs/pr?project=<project>&pr=<number>` gives the same as JSON.
+
 ## Checking a file
 
     pnpm recomp:validate FILE...

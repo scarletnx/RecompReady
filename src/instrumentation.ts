@@ -8,6 +8,10 @@ export async function register() {
     await import('../sentry.server.config')
     const { initializeServerOnce } = await import('./server/init')
     await initializeServerOnce()
+    if (process.env.RECOMP_RUNS_DIR) {
+      const { startRunsCollector } = await import('./features/recomp-format/server/collector')
+      startRunsCollector(process.env.RECOMP_RUNS_DIR)
+    }
   }
 }
 
