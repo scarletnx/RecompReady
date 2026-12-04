@@ -16,12 +16,10 @@ export async function loadPrRuns(project: string, pr: number): Promise<PrRuns | 
     orderBy: { ranAt: 'asc' },
   })
   if (!prRows.length) return null
-  const last = prRows[prRows.length - 1].ranAt
   const mainRows = await prisma.testRun.findMany({
     where: {
       sourceId: source.id,
       buildKind: 'main',
-      ranAt: { lte: last },
       machineKey: { in: [...new Set(prRows.map((r) => r.machineKey))] },
     },
     orderBy: { ranAt: 'asc' },

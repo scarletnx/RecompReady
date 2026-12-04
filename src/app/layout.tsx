@@ -14,6 +14,7 @@ import PageViewTracker from '@/components/PageViewTracker'
 import Providers from '@/components/Providers'
 import SessionTracker from '@/components/SessionTracker'
 import KofiWidget from '@/components/ui/KofiWidget'
+import { SWS_FIRST_PAINT } from '@/features/sws/shared/pick'
 import { env } from '@/lib/env'
 import { defaultMetadata } from '@/lib/seo/metadata'
 import { cn } from '@/lib/utils'
@@ -33,10 +34,18 @@ export const metadata: Metadata = defaultMetadata
 export default function RootLayout(props: PropsWithChildren) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* the reader's SWS theme (wimsy-core's docs/THEMES.md), which globals.css's tokens take: a route that reads their
+            cookies, not a stylesheet of the build */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/sws/theme.css" />
+      </head>
       <body className={cn(inter.className, 'min-h-screen bg-background font-sans antialiased')}>
         <ServiceWorkerRegistrar enabled={env.ENABLE_SW} />
         <ClerkBoundary>
           <Providers>
+            {/* after next-themes' own script, which it follows in the page: the reader's SWS mode before the first paint */}
+            <script dangerouslySetInnerHTML={{ __html: SWS_FIRST_PAINT }} />
             <Toaster richColors closeButton />
             {env.ENABLE_ANALYTICS && !env.DISABLE_COOKIE_BANNER && <CookieConsent />}
             <div className="flex flex-col min-h-screen bg-background text-foreground">

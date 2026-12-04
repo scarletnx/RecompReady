@@ -13,7 +13,8 @@ adds:
   `src/features/recomp/types.ts`; the hosts it makes programs for, and a port's tool;
 - a Recompiles level below Loadable;
 - the progress page (`src/app/progress`) and the importer of automated runs (`scripts/scarlet-progress`);
-- its own name, mark and theme. No other project's logo is used.
+- its own name and mark, and the themes of the other scarletnx.dev sites ([docs/THEMES.md](docs/THEMES.md)). No other
+  project's logo is used.
 
 RecompReady is not EmuReady, and EmuReady's people do not run it. EmuReady's own README follows.
 

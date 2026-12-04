@@ -82,8 +82,8 @@ function NavbarExpandableSearch() {
             onClick={() => setIsExpanded(true)}
             className={cn(
               'relative flex items-center justify-center rounded-xl px-4 py-2.5 font-semibold text-sm overflow-hidden group',
-              'text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400',
-              'hover:bg-gray-50/80 dark:hover:bg-gray-800/50',
+              'text-foreground hover:text-primary',
+              'hover:bg-muted/80',
             )}
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -117,9 +117,9 @@ function NavbarExpandableSearch() {
             <motion.div
               className={cn(
                 'flex items-center gap-2 rounded-xl px-4 py-2.5',
-                'bg-white/90 dark:bg-gray-800/90 backdrop-blur-md',
-                'ring-2 ring-blue-500/40 dark:ring-blue-400/40',
-                'shadow-lg shadow-blue-500/10 dark:shadow-blue-400/20',
+                'bg-card/90 backdrop-blur-md',
+                'ring-2 ring-ring/40',
+                'shadow-lg',
               )}
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
@@ -130,7 +130,7 @@ function NavbarExpandableSearch() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.1, duration: 0.2 }}
               >
-                <Search className="h-4 w-4 text-blue-500 dark:text-blue-400 flex-shrink-0" />
+                <Search className="h-4 w-4 text-primary flex-shrink-0" />
               </motion.div>
 
               <motion.input
@@ -142,8 +142,8 @@ function NavbarExpandableSearch() {
                 placeholder="Search games..."
                 className={cn(
                   'w-32 sm:w-40 md:w-56 bg-transparent text-sm font-medium',
-                  'text-gray-900 dark:text-gray-100',
-                  'placeholder:text-gray-500 dark:placeholder:text-gray-400',
+                  'text-foreground',
+                  'placeholder:text-muted-foreground',
                   'focus:outline-none',
                 )}
                 initial={{ opacity: 0, x: -10 }}
@@ -158,8 +158,8 @@ function NavbarExpandableSearch() {
                     onClick={handleClear}
                     className={cn(
                       'flex-shrink-0 rounded-lg p-1',
-                      'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300',
-                      'hover:bg-gray-100 dark:hover:bg-gray-700',
+                      'text-muted-foreground hover:text-foreground',
+                      'hover:bg-muted',
                       'transition-colors duration-150',
                     )}
                     initial={{ opacity: 0, scale: 0.8 }}

@@ -84,7 +84,7 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
       {props.isOpen && (
         <>
           <motion.div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xl z-50"
+            className="fixed inset-0 bg-foreground/60 backdrop-blur-xl z-50"
             style={{ WebkitBackdropFilter: `blur(${BACKDROP_BLUR_PX}px)` }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -112,8 +112,8 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
                   className={cn(
                     'flex items-center justify-center',
                     'w-10 h-10 rounded-full',
-                    'bg-white/10 backdrop-blur-md',
-                    'text-white hover:bg-white/20',
+                    'bg-card/10 backdrop-blur-md',
+                    'text-primary-foreground hover:bg-card/20',
                     'transition-colors duration-150',
                     'sm:hidden',
                   )}
@@ -126,7 +126,7 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
                   <X className="h-5 w-5" />
                 </motion.button>
                 <motion.p
-                  className="text-sm text-white/70 sm:hidden"
+                  className="text-sm text-primary-foreground/70 sm:hidden"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.15, duration: 0.2 }}
@@ -146,11 +146,11 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
                 <div
                   className={cn(
                     'flex items-center gap-3 rounded-2xl px-4 sm:px-6 py-3 sm:py-4',
-                    'bg-white dark:bg-gray-800 shadow-2xl',
-                    'ring-2 ring-blue-500/30 dark:ring-blue-400/30',
+                    'bg-card shadow-2xl',
+                    'ring-2 ring-ring/30',
                   )}
                 >
-                  <Search className="h-5 w-5 sm:h-6 sm:w-6 text-blue-500 dark:text-blue-400 flex-shrink-0" />
+                  <Search className="h-5 w-5 sm:h-6 sm:w-6 text-primary flex-shrink-0" />
 
                   <input
                     ref={inputRef}
@@ -161,8 +161,8 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
                     placeholder="Search games..."
                     className={cn(
                       'flex-1 bg-transparent text-base sm:text-lg font-medium',
-                      'text-gray-900 dark:text-gray-100',
-                      'placeholder:text-gray-500 dark:placeholder:text-gray-400',
+                      'text-foreground',
+                      'placeholder:text-muted-foreground',
                       'focus:outline-none',
                     )}
                     autoComplete="off"
@@ -177,8 +177,8 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
                         onClick={handleClear}
                         className={cn(
                           'flex-shrink-0 rounded-full p-1.5 sm:p-2',
-                          'text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300',
-                          'hover:bg-gray-100 dark:hover:bg-gray-700',
+                          'text-muted-foreground hover:text-foreground',
+                          'hover:bg-muted',
                           'transition-colors duration-150',
                         )}
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -200,8 +200,8 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
                   className={cn(
                     'hidden sm:flex absolute -top-12 right-0 items-center justify-center',
                     'w-10 h-10 rounded-full',
-                    'bg-white/10 backdrop-blur-md',
-                    'text-white hover:bg-white/20',
+                    'bg-card/10 backdrop-blur-md',
+                    'text-primary-foreground hover:bg-card/20',
                     'transition-colors duration-150',
                   )}
                   initial={{ opacity: 0, scale: 0.8 }}
@@ -215,7 +215,7 @@ function MobileSearchOverlay(props: MobileSearchOverlayProps) {
               </motion.form>
 
               <motion.p
-                className="hidden sm:block mt-4 text-center text-sm text-white/70"
+                className="hidden sm:block mt-4 text-center text-sm text-primary-foreground/70"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.2 }}

@@ -128,15 +128,22 @@ not say: each `cpu.threads` series as long as `process_pct`, and each id once in
 ## How RecompReady compares two builds
 
 A pull request's page sets its runs beside main's, machine by machine (`machine.key`, else all of its fields) and
-subject by subject (a suite's `name`, `version` and `mode`; a game's `key`). Main's runs are those of the newest main
-commit with runs on that machine and subject at or before the pull request's first one. Each side is all of its rounds.
+subject by subject (a suite's `name`, `version` and `mode`; a game's `key`). Main's side is every run, on that machine
+and subject, of the newest main commit that ran there at or before the pull request's last run, so that an A/B's main
+rounds between the pull request's are its base; the page names the runs taken. Each side is all of its rounds, shown
+in the order they ran.
 
 - A case changed when its result in every run of one side differs from its result in every run of the other; a case
   whose runs disagree within a side is unstable, shown apart.
-- A timed case, or a game's frames, is faster or slower only when the two sides' runs do not overlap: every run of
-  one below every run of the other. Else it is the same within the noise. A side of one run has no noise band, and
-  says so.
+- A timed case, or a game's frames, is faster or slower only when each side has 2 runs or more and the two sides' runs
+  do not overlap: every run of one below every run of the other. Else it is the same within the noise. A side of one
+  run has no noise band: such a case is not judged ("1 round: no noise band"), never faster or slower.
 - Each run's numbers are shown, with when it ran, so a reader sees what the verdict rests on.
+
+Beside its tables, each machine's subject is drawn: each run's cases by result; every timed case as its pull request
+median against main's, a share of main's (below 0 is faster), with main's own runs shaded as the noise band and a tick
+for each pull request run, the cases inside the noise left out past 40 rows until asked for; the picked case's runs on
+one ms axis; and a game's frames a second, CPU and memory (`frames`, `cpu`, `memory`) over each run, a line a run.
 
 ## Versions
 

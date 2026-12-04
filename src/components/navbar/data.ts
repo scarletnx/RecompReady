@@ -21,6 +21,10 @@ export const navbarItems: NavbarItem[] = [
     label: 'PC',
   },
   {
+    href: '/pr',
+    label: 'Pull requests',
+  },
+  {
     href: '/about',
     label: 'About',
   },

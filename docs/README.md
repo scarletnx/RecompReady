@@ -20,6 +20,7 @@
 
 - [The open run format](format/README.md): recomp-run/1, a test run of a recompilation project's build, its schemas,
   examples and `pnpm recomp:validate`.
+- [Themes](THEMES.md): SWS's themes, as the other scarletnx.dev sites wear them, and the picker.
 
 ## Administration
 

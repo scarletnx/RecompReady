@@ -1,7 +1,10 @@
 const PREFIX = process.env.NEXT_PUBLIC_LOCAL_STORAGE_PREFIX ?? '@EmuReady_'
 
 const storageKeys = {
+  // the old light and dark switch's choice, read once into SWS's mode cookie (features/sws/client/OldSwitch)
   theme: `${PREFIX}theme`,
+  // next-themes' own choice, which nothing sets: SWS's cookies decide, and Auto follows the system
+  themeSystem: `${PREFIX}theme_system`,
   hideDefaultCustomFields: `${PREFIX}hide_default_custom_fields`,
   showSystemIcons: `${PREFIX}show_system_icons`,
   showEmulatorLogos: `${PREFIX}show_emulator_logos`,

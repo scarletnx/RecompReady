@@ -6,6 +6,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --color-ok: var(--ok);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -53,38 +54,39 @@
 
 :root {
   --radius: 0.625rem;
-  /* RecompReady's light theme: a parchment ground, dark taupe ink and muted accents (text pairs at 4.5:1 or more) */
-  --background: #e2ddc9;
-  --foreground: #4a463d;
-  --card: #eae6d5;
-  --card-foreground: #4a463d;
-  --popover: #eae6d5;
-  --popover-foreground: #4a463d;
-  --primary: #57534a;
-  --primary-foreground: #eae6d5;
-  --secondary: #d3cdb5;
-  --secondary-foreground: #4a463d;
-  --muted: #d8d2bc;
-  --muted-foreground: #65604f;
-  --accent: #cfc7aa;
-  --accent-foreground: #4a463d;
-  --destructive: #9a4a3a;
-  --border: #bfb89f;
-  --input: #bfb89f;
-  --ring: #8c8571;
+  /* the tokens take SWS's roles (wimsy-core's docs/THEMES.md), which /sws/theme.css gives as the reader picked;
+     the values after each are Sepia's, Light here and Dark in .dark, for a page before that file */
+  --background: var(--sws-bg, #dad6be);
+  --foreground: var(--sws-ink, #45413a);
+  --card: var(--sws-surface, #d0ccb6);
+  --card-foreground: var(--sws-ink, #45413a);
+  --popover: var(--sws-surface, #d0ccb6);
+  --popover-foreground: var(--sws-ink, #45413a);
+  --primary: var(--sws-accent, #45413a);
+  --primary-foreground: var(--sws-on-accent, #dad6be);
+  --secondary: var(--sws-raised, #c7c3ad);
+  --secondary-foreground: var(--sws-ink, #45413a);
+  --muted: var(--sws-raised, #c7c3ad);
+  --muted-foreground: var(--sws-soft, #535047);
+  --accent: var(--sws-raised, #c7c3ad);
+  --accent-foreground: var(--sws-ink, #45413a);
+  --destructive: var(--sws-bad-fill, #984237);
+  --border: var(--sws-faint, #b4b09c);
+  --input: var(--sws-faint, #b4b09c);
+  --ring: var(--sws-rule, #6f6b5e);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: var(--sws-surface, #d0ccb6);
+  --sidebar-foreground: var(--sws-ink, #45413a);
+  --sidebar-primary: var(--sws-accent, #45413a);
+  --sidebar-primary-foreground: var(--sws-on-accent, #dad6be);
+  --sidebar-accent: var(--sws-raised, #c7c3ad);
+  --sidebar-accent-foreground: var(--sws-ink, #45413a);
+  --sidebar-border: var(--sws-faint, #b4b09c);
+  --sidebar-ring: var(--sws-rule, #6f6b5e);
 
   /* Aurora backgrounds */
   --hero-glow:
@@ -109,40 +111,53 @@
   --brand-patreon: 255 66 77; /* #FF424D */
   --brand-patreon-alt: 255 138 91; /* #FF8A5B */
   --brand-retrocatalog: 83 208 149; /* #53d095 */
+  /* the two sides of a comparison, main and a pull request (checked for contrast and colour blindness) */
+  --ok: var(--sws-ok-fill, #43653a);
+  /* a run's results, in SWS's status fills with their text */
+  --run-pass: var(--sws-ok-fill, #43653a);
+  --run-on-pass: var(--sws-on-ok, #dad6be);
+  --run-fail: var(--sws-bad-fill, #984237);
+  --run-on-fail: var(--sws-on-bad, #dad6be);
+  --run-crash: var(--sws-warn-fill, #d9b24a);
+  --run-on-crash: var(--sws-on-warn, #45413a);
+  --run-skip: var(--sws-faint, #b4b09c);
+  --run-on-skip: var(--sws-ink, #45413a);
+  --chart-main: #1b64be;
+  --chart-pr: #b04d1b;
 }
 
 .dark {
-  --background: oklch(0.21 0.03 264);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: var(--sws-bg, #141416);
+  --foreground: var(--sws-ink, #e6e4dc);
+  --card: var(--sws-surface, #1e1e20);
+  --card-foreground: var(--sws-ink, #e6e4dc);
+  --popover: var(--sws-surface, #1e1e20);
+  --popover-foreground: var(--sws-ink, #e6e4dc);
+  --primary: var(--sws-accent, #e6e4dc);
+  --primary-foreground: var(--sws-on-accent, #141416);
+  --secondary: var(--sws-raised, #29292b);
+  --secondary-foreground: var(--sws-ink, #e6e4dc);
+  --muted: var(--sws-raised, #29292b);
+  --muted-foreground: var(--sws-soft, #91908a);
+  --accent: var(--sws-raised, #29292b);
+  --accent-foreground: var(--sws-ink, #e6e4dc);
+  --destructive: var(--sws-bad-fill, #d55348);
+  --border: var(--sws-faint, #3e3e40);
+  --input: var(--sws-faint, #3e3e40);
+  --ring: var(--sws-rule, #8e8c86);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: var(--sws-surface, #1e1e20);
+  --sidebar-foreground: var(--sws-ink, #e6e4dc);
+  --sidebar-primary: var(--sws-accent, #e6e4dc);
+  --sidebar-primary-foreground: var(--sws-on-accent, #141416);
+  --sidebar-accent: var(--sws-raised, #29292b);
+  --sidebar-accent-foreground: var(--sws-ink, #e6e4dc);
+  --sidebar-border: var(--sws-faint, #3e3e40);
+  --sidebar-ring: var(--sws-rule, #8e8c86);
 
   /* Brand colors - can be tuned for dark if desired */
   --brand-kofi: 255 94 91; /* #ff5e5b */
@@ -166,6 +181,17 @@
   --scrollbar-thumb: linear-gradient(180deg, #8b5cf6, #d946ef 55%, #fb7185);
   --scrollbar-thumb-hover: linear-gradient(180deg, #a78bfa, #e879f9 55%, #fda4af);
   --scrollbar-thumb-solid: #d946ef;
+  --ok: var(--sws-ok-fill, #5b8a4f);
+  --run-pass: var(--sws-ok-fill, #5b8a4f);
+  --run-on-pass: var(--sws-on-ok, #141416);
+  --run-fail: var(--sws-bad-fill, #d55348);
+  --run-on-fail: var(--sws-on-bad, #141416);
+  --run-crash: var(--sws-warn-fill, #d9b24a);
+  --run-on-crash: var(--sws-on-warn, #141416);
+  --run-skip: var(--sws-faint, #3e3e40);
+  --run-on-skip: var(--sws-ink, #e6e4dc);
+  --chart-main: #338ced;
+  --chart-pr: #e76624;
 }
 
 /* Keyframes defined at root level */

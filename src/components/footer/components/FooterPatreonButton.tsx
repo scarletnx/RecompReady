@@ -72,7 +72,7 @@ export function FooterPatreonButton() {
       <TooltipContent side="top" className="max-w-xs">
         <div className="text-center">
           <p className="font-medium mb-1">Support EmuReady on Patreon</p>
-          <p className="text-xs text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-muted-foreground">
             Help keep the servers running and development active
           </p>
         </div>

@@ -19,6 +19,7 @@ export interface RunRow {
   fps: number[]
   fpsWindow: number | null
   cpu: { interval: number; process: number[]; threads: Record<string, number[]> } | null
+  memory: { interval: number; rss: number[] } | null
   source: string | null
 }
 
@@ -76,14 +77,17 @@ export function rowOf(run: RecompRun): RunRow {
           threads: run.cpu.threads ?? {},
         }
       : null,
+    memory: run.memory ? { interval: run.memory.interval_s, rss: run.memory.rss_mib } : null,
     source: run.source?.url ?? null,
   }
 }
 
-export type Verdict = 'faster' | 'slower' | 'same'
-// Lower is better (a case's ms): faster only when every PR value is below every main value
+export type Verdict = 'faster' | 'slower' | 'same' | 'one round'
+// Lower is better (a case's ms): faster only when every PR value is below every main value. A side of one value
+// has no noise band: no verdict, "one round"
 export function verdictLowerBetter(main: number[], pr: number[]): Verdict {
   if (!main.length || !pr.length) return 'same'
+  if (main.length < 2 || pr.length < 2) return 'one round'
   if (Math.max(...pr) < Math.min(...main)) return 'faster'
   if (Math.min(...pr) > Math.max(...main)) return 'slower'
   return 'same'
@@ -120,6 +124,8 @@ export interface Timed {
   name: string
   main: number[]
   pr: number[]
+  mainIds: string[] // the run of each of main's values
+  prIds: string[]
   verdict: Verdict
 }
 export interface Group {
@@ -131,11 +137,14 @@ export interface Group {
   pr: RunRow[]
   main: RunRow[]
   mainCommit: string | null
+  mainWhy: string // which main runs were taken, and why
   counts: { main: Record<string, number>[]; pr: Record<string, number>[] }
   changed: CaseChange[]
   unstable: Unstable[]
-  timed: Timed[] // the faster and the slower; the rest are the same within the noise
+  timed: Timed[] // the faster and the slower; the rest are the same within the noise, or of one round
+  timedAll: Timed[] // every case timed on both sides, whatever its verdict
   timedSame: number
+  timedOneRound: number // timed on a side by one run alone: no verdict
   fps: { main: (number | null)[]; pr: (number | null)[]; verdict: Verdict } | null
   oneRound: boolean // a side has a single run: no noise band
 }
@@ -146,18 +155,30 @@ function countsOf(row: RunRow): Record<string, number> {
   return c
 }
 
-// The main runs a group's PR runs are set beside: those of the newest main commit with a run of that
-// machine and subject at or before the PR's first run
+// The main runs a group's PR runs are set beside: every run, on that machine and subject, of the newest main
+// commit that ran there at or before the PR's last run, so that an A/B's main rounds between the PR's are its base
 export function mainSide(
   prRuns: RunRow[],
   mainRuns: RunRow[],
-): { runs: RunRow[]; commit: string | null } {
-  const first = prRuns.map((r) => r.ranAt).sort()[0]
-  const before = mainRuns.filter((r) => r.ranAt <= first)
-  if (!before.length) return { runs: [], commit: null }
+): { runs: RunRow[]; commit: string | null; why: string } {
+  const last = prRuns.map((r) => r.ranAt).sort()[prRuns.length - 1]
+  const before = mainRuns.filter((r) => r.ranAt <= last)
+  if (!before.length)
+    return {
+      runs: [],
+      commit: null,
+      why: "no run of main on this machine and subject at or before the pull request's last run",
+    }
   const newest = before.reduce((a, r) => (r.ranAt > a.ranAt ? r : a), before[0])
   const commit = newest.build.commit
-  return { runs: before.filter((r) => r.build.commit === commit), commit }
+  const runs = mainRuns
+    .filter((r) => r.build.commit === commit)
+    .sort((a, b) => a.ranAt.localeCompare(b.ranAt))
+  return {
+    runs,
+    commit,
+    why: `every run of ${commit.slice(0, 7)} here (${runs.map((r) => r.id).join(', ')}), main's newest commit that ran on this machine and subject at or before the pull request's last run`,
+  }
 }
 
 export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
@@ -172,11 +193,14 @@ export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
     pr: prRuns,
     main: side.runs,
     mainCommit: side.commit,
+    mainWhy: side.why,
     counts: { main: side.runs.map(countsOf), pr: prRuns.map(countsOf) },
     changed: [],
     unstable: [],
     timed: [],
+    timedAll: [],
     timedSame: 0,
+    timedOneRound: 0,
     fps: null,
     oneRound: prRuns.length < 2 || side.runs.length < 2,
   }
@@ -194,13 +218,19 @@ export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
     return group
   }
   const byCase = (rows: RunRow[]) => {
-    const m = new Map<string, { suite: string; name: string; results: string[]; ms: number[] }>()
+    const m = new Map<
+      string,
+      { suite: string; name: string; results: string[]; ms: number[]; ids: string[] }
+    >()
     for (const row of rows)
       for (const c of row.cases) {
         const key = `${c.suite}\u0000${c.name}`
-        const e = m.get(key) ?? { suite: c.suite, name: c.name, results: [], ms: [] }
+        const e = m.get(key) ?? { suite: c.suite, name: c.name, results: [], ms: [], ids: [] }
         e.results.push(c.result)
-        if (typeof c.ms === 'number') e.ms.push(c.ms)
+        if (typeof c.ms === 'number') {
+          e.ms.push(c.ms)
+          e.ids.push(row.id)
+        }
         m.set(key, e)
       }
     return m
@@ -220,8 +250,19 @@ export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
       group.changed.push({ suite: p.suite, name: p.name, main: mSet[0], pr: pSet[0] })
     if (p.ms.length && m.ms.length) {
       const verdict = verdictLowerBetter(m.ms, p.ms)
+      const timed = {
+        suite: p.suite,
+        name: p.name,
+        main: m.ms,
+        pr: p.ms,
+        mainIds: m.ids,
+        prIds: p.ids,
+        verdict,
+      }
+      group.timedAll.push(timed)
       if (verdict === 'same') group.timedSame += 1
-      else group.timed.push({ suite: p.suite, name: p.name, main: m.ms, pr: p.ms, verdict })
+      else if (verdict === 'one round') group.timedOneRound += 1
+      else group.timed.push(timed)
     }
   }
   return group
