@@ -7,7 +7,12 @@ import type { PrRuns as PrRunsData } from '../shared/pr'
 
 const PR_COLORS = ['#b45309', '#d97706', '#f59e0b', '#fbbf24']
 const MAIN_COLORS = ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd']
-const VERDICT = { faster: 'faster', slower: 'slower', same: 'the same within the noise' } as const
+const VERDICT = {
+  faster: 'faster',
+  slower: 'slower',
+  same: 'the same within the noise',
+  'one round': 'not judged: a side has one round, so no noise band',
+} as const
 
 const short = (commit: string) => commit.slice(0, 7)
 const when = (iso: string) => iso.replace('T', ' ').replace(/:\d\dZ$/, ' UTC')
@@ -49,8 +54,8 @@ export function PrRuns({ project, pr }: { project: string; pr: number }) {
           `#${data.pr}`
         )}
         {data.head ? `, its newest run of ${short(data.head)}` : ''}. Each machine and subject is
-        set beside main&apos;s runs of the newest main commit that ran it before this pull request
-        did.
+        set beside every run of main&apos;s newest commit that ran it at or before this pull
+        request&apos;s last run. Each run&apos;s values are shown in the order the runs ran.
       </p>
       {data.groups.map((g) => (
         <GroupBlock key={`${g.machineKey}|${g.subjectKey}`} group={g} pr={data.pr} />
@@ -164,15 +169,11 @@ function GroupBlock({ group, pr }: { group: Group; pr: number }) {
     <section className="space-y-4 rounded-xl border p-5">
       <h2 className="text-xl font-semibold">{group.subjectLabel}</h2>
       <p className="text-sm text-muted-foreground">{group.machineLabel}</p>
-      {!group.main.length && (
-        <p>
-          No run of main on this machine and subject before this pull request: nothing to set beside
-          it.
-        </p>
-      )}
+      <p className="text-sm">Main: {group.mainWhy}.</p>
       {group.oneRound && group.main.length > 0 && (
         <p className="text-sm">
-          A side has one round: no noise band, so a difference may be noise.
+          A side has one round: no noise band, so no timed case and no frame rate is called faster
+          or slower.
         </p>
       )}
       <RunsTable group={group} pr={pr} />
@@ -181,8 +182,9 @@ function GroupBlock({ group, pr }: { group: Group; pr: number }) {
           <li>{group.changed.length} case(s) changed result</li>
           <li>
             timed cases: {faster} faster, {slower} slower, {group.timedSame} the same within the
-            noise (ms, lower is better; faster or slower only when no run of one side overlaps the
-            other&apos;s)
+            noise, {group.timedOneRound} not judged as a side has one round (ms, lower is better;
+            faster or slower only when each side has 2 runs or more and no run of one side overlaps
+            the other&apos;s)
           </li>
           {group.unstable.length > 0 && (
             <li>{group.unstable.length} case(s) unstable within a side</li>

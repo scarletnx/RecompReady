@@ -52,6 +52,10 @@ describe('the comparison of two builds', () => {
     expect(verdictLowerBetter([10, 11], [12, 13])).toBe('slower')
     expect(verdictLowerBetter([10, 12], [11, 13])).toBe('same')
     expect(verdictLowerBetter([], [1])).toBe('same')
+    // a side of one run has no noise band: never faster or slower
+    expect(verdictLowerBetter([10], [8, 9])).toBe('one round')
+    expect(verdictLowerBetter([10, 11], [30])).toBe('one round')
+    expect(verdictHigherBetter([30], [60])).toBe('one round')
     expect(verdictHigherBetter([30, 31], [59, 60])).toBe('faster')
     expect(verdictHigherBetter([59, 60], [30, 31])).toBe('slower')
     expect(median([3, 1, 2])).toBe(2)
@@ -59,16 +63,39 @@ describe('the comparison of two builds', () => {
     expect(median([])).toBeNull()
   })
 
-  it("takes main's newest commit with runs at or before the pull request's first", () => {
-    const pr = [suiteRun('p1', PR, '2026-12-03T22:00:00Z', [])]
+  it("takes every run of main's newest commit that ran at or before the pull request's last", () => {
+    // an interleaved A/B: main and PR rounds alternate, a main round after the PR's last too
+    const pr = [
+      suiteRun('p1', PR, '2026-12-03T22:00:00Z', []),
+      suiteRun('p2', PR, '2026-12-03T22:20:00Z', []),
+    ]
     const old = suiteRun('m1', MAIN_A, '2026-12-01T10:00:00Z', [])
-    const newer = suiteRun('m2', MAIN_B, '2026-12-03T21:00:00Z', [])
-    const newer2 = suiteRun('m3', MAIN_B, '2026-12-03T21:30:00Z', [])
-    const after = suiteRun('m4', MAIN_A, '2026-12-04T00:00:00Z', [])
-    const side = mainSide(pr, [old, newer, newer2, after])
+    const base1 = suiteRun('m2', MAIN_B, '2026-12-03T21:50:00Z', [])
+    const base2 = suiteRun('m3', MAIN_B, '2026-12-03T22:10:00Z', [])
+    const base3 = suiteRun('m4', MAIN_B, '2026-12-03T22:30:00Z', [])
+    const later = suiteRun('m5', MAIN_A, '2026-12-04T00:00:00Z', [])
+    const side = mainSide(pr, [old, base3, base1, later, base2])
     expect(side.commit).toBe('bbbbbbb')
-    expect(side.runs.map((r) => r.id)).toEqual(['m2', 'm3'])
-    expect(mainSide(pr, [after]).runs).toEqual([])
+    expect(side.runs.map((r) => r.id)).toEqual(['m2', 'm3', 'm4'])
+    expect(side.why).toBe(
+      "every run of bbbbbbb here (m2, m3, m4), main's newest commit that ran on this machine and subject at or before the pull request's last run",
+    )
+    expect(mainSide(pr, [later]).runs).toEqual([])
+    expect(mainSide(pr, [later]).why).toBe(
+      "no run of main on this machine and subject at or before the pull request's last run",
+    )
+  })
+
+  it('judges no timed case when a side has one run, and counts them', () => {
+    const main = [suiteRun('m1', MAIN_A, '2026-12-03T20:00:00Z', [['t', 'pass', 10]])]
+    const pr = [
+      suiteRun('p1', PR, '2026-12-03T22:00:00Z', [['t', 'pass', 20]]),
+      suiteRun('p2', PR, '2026-12-03T22:10:00Z', [['t', 'pass', 21]]),
+    ]
+    const [group] = comparePr(pr, main)
+    expect(group.oneRound).toBe(true)
+    expect(group.timed).toEqual([])
+    expect([group.timedSame, group.timedOneRound]).toEqual([0, 1])
   })
 
   it('names the cases whose result changed, the unstable ones and the timed ones past the noise', () => {
@@ -141,7 +168,7 @@ describe('the comparison of two builds', () => {
       [withFps('p1', PR, '2026-12-03T22:00:00Z', [58, 59, 60])],
       [withFps('m1', MAIN_A, '2026-12-03T20:00:00Z', [30, 31, 32])],
     )
-    expect(group.fps).toEqual({ main: [31], pr: [59], verdict: 'faster' })
+    expect(group.fps).toEqual({ main: [31], pr: [59], verdict: 'one round' })
     expect(group.oneRound).toBe(true)
   })
 
