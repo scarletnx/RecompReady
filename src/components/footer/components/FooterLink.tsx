@@ -2,8 +2,8 @@ import analytics from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const colorClasses = {
-  blue: 'hover:text-blue-600 dark:hover:text-blue-400',
-  purple: 'hover:text-purple-600 dark:hover:text-purple-400',
+  blue: 'hover:text-primary',
+  purple: 'hover:text-primary',
 }
 
 interface Props {
@@ -21,7 +21,7 @@ export function FooterLink(props: Props) {
       rel="noopener noreferrer"
       aria-label={`Visit EmuReady's ${props.label}`}
       className={cn(
-        'group flex items-center gap-2 text-gray-600 dark:text-gray-400 ',
+        'group flex items-center gap-2 text-muted-foreground ',
         colorClasses[props.color],
         'transition-colors duration-300',
       )}

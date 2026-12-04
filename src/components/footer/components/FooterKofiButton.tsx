@@ -52,7 +52,7 @@ export function FooterKofiButton() {
           <div className="absolute -top-1 -right-1 w-2 h-2">
             <div
               className={cn(
-                'w-full h-full bg-red-500 rounded-full transition-all duration-300',
+                'w-full h-full bg-primary rounded-full transition-all duration-300',
                 isHovered ? 'animate-ping' : 'animate-pulse',
               )}
             />
@@ -62,7 +62,7 @@ export function FooterKofiButton() {
       <TooltipContent side="top" className="max-w-xs">
         <div className="text-center">
           <p className="font-medium mb-1">Support EmuReady on ☕</p>
-          <p className="text-xs text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-muted-foreground">
             Help keep the servers running and development active
           </p>
         </div>

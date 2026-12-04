@@ -8,7 +8,7 @@ import { usePathname } from 'next/navigation'
 import { useState, useCallback, useEffect } from 'react'
 import { LoadingIcon } from '@/components/icons'
 import NotificationCenter from '@/components/notifications/NotificationCenter'
-import { ThemeToggle } from '@/components/ui'
+import { SwsPicker } from '@/features/sws/client/SwsPicker'
 import useMounted from '@/hooks/useMounted'
 import analytics from '@/lib/analytics'
 import { hasRolePermission } from '@/utils/permissions'
@@ -49,11 +49,11 @@ function Navbar() {
 
   const getNavItemClass = useCallback(
     (path: string) => {
-      const isActive = pathname === path
+      const isActive = pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
       return `relative px-4 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 ease-out group overflow-hidden ${
         isActive
-          ? 'text-white bg-gradient-to-r from-blue-500 to-purple-600 shadow-lg shadow-blue-500/25'
-          : 'text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50/80 dark:hover:bg-gray-800/50'
+          ? 'text-primary-foreground bg-primary shadow-lg'
+          : 'text-foreground hover:text-primary hover:bg-muted/80'
       }`
     },
     [pathname],
@@ -72,11 +72,11 @@ function Navbar() {
 
   const getMobileNavItemClass = useCallback(
     (path: string) => {
-      const isActive = pathname === path
+      const isActive = pathname === path || (path !== '/' && pathname.startsWith(`${path}/`))
       return `block px-4 py-3 rounded-xl font-semibold text-base transition-all duration-300 ${
         isActive
-          ? 'text-white bg-gradient-to-r from-blue-500 to-purple-600 shadow-lg'
-          : 'text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800'
+          ? 'text-primary-foreground bg-primary shadow-lg'
+          : 'text-foreground hover:text-primary hover:bg-muted'
       }`
     },
     [pathname],
@@ -86,8 +86,8 @@ function Navbar() {
     <nav
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
         scrolled
-          ? 'bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-b border-gray-200/50 dark:border-gray-700/50 shadow-2xl shadow-black/5'
-          : 'bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-transparent'
+          ? 'bg-card/95 backdrop-blur-xl border-b border-border/50 shadow-2xl'
+          : 'bg-card/80 backdrop-blur-lg border-b border-transparent'
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -97,13 +97,13 @@ function Navbar() {
             <Link href="/" className="flex items-center space-x-3 group">
               <div className="relative">
                 <Image src="/brand/recompready-mark.svg" alt="" width={40} height={40} priority />
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-blue-500/20 to-purple-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm" />
+                <div className="absolute inset-0 rounded-xl bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm" />
               </div>
               <div className="hidden lg:block">
                 <span className="text-2xl font-black tracking-tight text-foreground">
                   RecompReady
                 </span>
-                <p className="font-medium text-xs text-gray-500 dark:text-gray-400 -mt-1">
+                <p className="font-medium text-xs text-muted-foreground -mt-1">
                   Recompilation progress
                 </p>
               </div>
@@ -112,7 +112,7 @@ function Navbar() {
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-4">
-            <div className="flex items-center space-x-1 bg-gray-50/50 dark:bg-gray-800/50 rounded-2xl p-1.5 backdrop-blur-sm">
+            <div className="flex items-center space-x-1 bg-muted/50 rounded-2xl p-1.5 backdrop-blur-sm">
               {navbarItems.map((item) => (
                 <Link
                   key={item.href}
@@ -129,7 +129,7 @@ function Navbar() {
 
           {/* Right Section */}
           <div className="hidden md:flex items-center space-x-4">
-            <ThemeToggle />
+            <SwsPicker />
             {authReady && user && <NotificationCenter />}
 
             {!authReady ? (
@@ -141,11 +141,7 @@ function Navbar() {
                     {hasRolePermission(userRole, Role.DEVELOPER) && (
                       <Link
                         href="/admin"
-                        className="px-4 py-2.5 bg-gradient-to-r
-                        from-orange-500 to-red-600
-                        hover:from-orange-600 hover:to-red-700
-                        text-white font-semibold text-sm rounded-xl transition-all duration-300
-                        shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 hover:scale-105"
+                        className="px-4 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl transition-all duration-300 shadow-lg hover:scale-105"
                       >
                         Admin
                       </Link>
@@ -164,9 +160,9 @@ function Navbar() {
                         appearance={{
                           elements: {
                             avatarBox:
-                              'h-9 w-9 ring-2 ring-blue-500/20 hover:ring-blue-500/40 transition-all duration-300',
+                              'h-9 w-9 ring-2 ring-ring/20 hover:ring-ring/40 transition-all duration-300',
                             userButtonPopoverCard:
-                              'shadow-2xl border-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl',
+                              'shadow-2xl border-0 bg-card/95 backdrop-blur-xl',
                           },
                         }}
                       />
@@ -175,12 +171,12 @@ function Navbar() {
                 ) : (
                   <div className="flex items-center space-x-3">
                     <SignInButton>
-                      <button className="px-5 py-2.5 text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 font-semibold text-sm rounded-xl transition-all duration-300 hover:bg-gray-50 dark:hover:bg-gray-800">
+                      <button className="px-5 py-2.5 text-foreground hover:text-primary font-semibold text-sm rounded-xl transition-all duration-300 hover:bg-muted">
                         Sign In
                       </button>
                     </SignInButton>
                     <SignUpButton>
-                      <button className="px-5 py-2.5 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold text-sm rounded-xl transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-105">
+                      <button className="px-5 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm rounded-xl transition-all duration-300 shadow-lg hover:scale-105">
                         Sign Up
                       </button>
                     </SignUpButton>
@@ -192,18 +188,18 @@ function Navbar() {
 
           {/* Mobile menu button */}
           <div className="md:hidden flex items-center space-x-3">
-            <ThemeToggle />
+            <SwsPicker />
             {authReady && user && <NotificationCenter />}
             <button
               onClick={() => setMobileSearchOpen(true)}
-              className="inline-flex items-center justify-center p-2.5 rounded-xl text-gray-400 hover:text-blue-500 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 transition-all duration-300"
+              className="inline-flex items-center justify-center p-2.5 rounded-xl text-muted-foreground hover:text-primary hover:bg-muted focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring transition-all duration-300"
               aria-label="Search games"
             >
               <Search className="w-5 h-5" />
             </button>
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex items-center justify-center p-2.5 rounded-xl text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500 transition-all duration-300"
+              className="inline-flex items-center justify-center p-2.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ring transition-all duration-300"
             >
               <span className="sr-only">Open main menu</span>
               <div className="relative w-6 h-6">
@@ -227,7 +223,7 @@ function Navbar() {
       <div
         className={`md:hidden overflow-hidden transition-all duration-500 ease-out ${
           mobileMenuOpen
-            ? 'max-h-screen opacity-100 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-t border-gray-200/50 dark:border-gray-700/50'
+            ? 'max-h-screen opacity-100 bg-card/95 backdrop-blur-xl border-t border-border/50'
             : 'max-h-0 opacity-0'
         }`}
       >
@@ -247,11 +243,11 @@ function Navbar() {
           ))}
 
           {!authReady ? (
-            <div className="px-4 py-3 text-gray-500">Loading...</div>
+            <div className="px-4 py-3 text-muted-foreground">Loading...</div>
           ) : (
             <>
               {user ? (
-                <div className="space-y-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="space-y-2 pt-4 border-t border-border">
                   <Link
                     href="/feed"
                     className={getMobileNavItemClass('/feed')}
@@ -269,7 +265,7 @@ function Navbar() {
                   {hasRolePermission(userRole, Role.AUTHOR) && (
                     <Link
                       href="/listings/new"
-                      className="block px-4 py-3 rounded-xl font-semibold text-base bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg"
+                      className="block px-4 py-3 rounded-xl font-semibold text-base bg-ok text-primary-foreground shadow-lg"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Create Listing
@@ -278,7 +274,7 @@ function Navbar() {
                   {hasRolePermission(userRole, Role.DEVELOPER) && (
                     <Link
                       href="/admin"
-                      className="block px-4 py-3 rounded-xl font-semibold text-base bg-gradient-to-r from-orange-500 to-red-600 text-white shadow-lg"
+                      className="block px-4 py-3 rounded-xl font-semibold text-base bg-primary text-primary-foreground shadow-lg"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Admin
@@ -289,10 +285,10 @@ function Navbar() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                <div className="space-y-2 pt-4 border-t border-border">
                   <SignInButton>
                     <button
-                      className="w-full text-left px-4 py-3 rounded-xl font-semibold text-base text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-50 dark:hover:bg-gray-800 transition-all duration-300"
+                      className="w-full text-left px-4 py-3 rounded-xl font-semibold text-base text-foreground hover:text-primary hover:bg-muted transition-all duration-300"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Sign In
@@ -300,7 +296,7 @@ function Navbar() {
                   </SignInButton>
                   <SignUpButton>
                     <button
-                      className="w-full text-left px-4 py-3 rounded-xl font-semibold text-base bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg"
+                      className="w-full text-left px-4 py-3 rounded-xl font-semibold text-base bg-primary text-primary-foreground shadow-lg"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Sign Up
