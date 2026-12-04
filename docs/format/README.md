@@ -140,6 +140,11 @@ in the order they ran.
   run has no noise band: such a case is not judged ("1 round: no noise band"), never faster or slower.
 - Each run's numbers are shown, with when it ran, so a reader sees what the verdict rests on.
 
+Beside its tables, each machine's subject is drawn: each run's cases by result; every timed case as its pull request
+median against main's, a share of main's (below 0 is faster), with main's own runs shaded as the noise band and a tick
+for each pull request run, the cases inside the noise left out past 40 rows until asked for; the picked case's runs on
+one ms axis; and a game's frames a second, CPU and memory (`frames`, `cpu`, `memory`) over each run, a line a run.
+
 ## Versions
 
 `format` names the version. A key added as optional keeps `recomp-run/1`: a reader of `/1` ignores none of the keys it

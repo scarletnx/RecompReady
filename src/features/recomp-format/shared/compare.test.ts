@@ -151,6 +151,23 @@ describe('the comparison of two builds', () => {
     ])
     expect(group.timedSame).toBe(1)
     expect(group.counts.pr[0]).toEqual({ pass: 5, fail: 0, skip: 0, crash: 1 })
+    expect(group.timedAll.map((t) => [t.name, t.verdict])).toEqual([
+      ['quick', 'faster'],
+      ['slow', 'slower'],
+      ['level', 'same'],
+    ])
+    expect(group.timedAll[2]).toMatchObject({
+      main: [10, 12],
+      mainIds: ['m1', 'm2'],
+      pr: [11, 11.5],
+      prIds: ['p1', 'p2'],
+    })
+  })
+
+  it("keeps a run's memory samples, and none when it sent none", () => {
+    const run = example('amberlith-run.json')
+    expect(rowOf(run).memory).toEqual({ interval: 0.5, rss: [129.7, 135.1, 140.2, 141.0] })
+    expect(rowOf({ ...run, memory: undefined }).memory).toBeNull()
   })
 
   it("sets a game's frames a second side by side, a run each, and says when a side has one round", () => {

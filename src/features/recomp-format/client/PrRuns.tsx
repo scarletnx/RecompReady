@@ -1,12 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { SeriesLineChart, type LineSeries } from '@/components/ui/charts/SeriesLineChart'
-import type { Group, RunRow } from '../shared/compare'
+import { useEffect, useMemo, useState } from 'react'
+import { CaseStrip, ChangeDotPlot, ResultBars, type TimeLine, TimeSeries } from './RunCharts'
+import { changesOf } from '../shared/charts'
+import type { Group, RunRow, Timed } from '../shared/compare'
 import type { PrRuns as PrRunsData } from '../shared/pr'
-
-const PR_COLORS = ['#b45309', '#d97706', '#f59e0b', '#fbbf24']
-const MAIN_COLORS = ['#1d4ed8', '#3b82f6', '#60a5fa', '#93c5fd']
 const VERDICT = {
   faster: 'faster',
   slower: 'slower',
@@ -133,40 +131,65 @@ function medianOf(values: number[]): number | null {
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2
 }
 
-// a series over a run's time, its x the seconds padded so that they sort as numbers
-function overTime(
-  name: string,
-  color: string,
-  values: number[],
-  step: number,
-  unit: string,
-): LineSeries {
-  return {
-    name,
-    color,
-    points: values.map((y, i) => ({
-      x: (i * step).toFixed(1).padStart(9, ' '), // spaces sort before digits, and SVG text drops them
-      y,
-      label: `${name}: ${y.toFixed(1)}${unit} at ${(i * step).toFixed(1)} s`,
-    })),
-  }
+// Each run of a side by its round when the side's rounds are all given and apart, else by its place in time
+export function runNames(side: 'main' | 'pr', runs: RunRow[]): string[] {
+  const rounds = runs.map((r) => r.round)
+  const apart = rounds.every((r) => r !== null) && new Set(rounds).size === rounds.length
+  return runs.map((r, i) => `${side === 'main' ? 'main' : 'PR'} r${apart ? r.round : i + 1}`)
 }
 
-function GroupBlock({ group, pr }: { group: Group; pr: number }) {
+// Each run of a side as a line over its time, when it has the samples
+function linesOf(
+  sides: { side: 'main' | 'pr'; runs: RunRow[] }[],
+  pick: (r: RunRow) => { interval: number; values: number[] } | null,
+): TimeLine[] {
+  return sides.flatMap(({ side, runs }) => {
+    const names = runNames(side, runs)
+    return runs.flatMap((r, i) => {
+      const got = pick(r)
+      if (!got || !got.values.length) return []
+      return [
+        {
+          label: names[i],
+          side,
+          round: i,
+          interval: got.interval,
+          values: got.values,
+        },
+      ]
+    })
+  })
+}
+
+export function GroupBlock({ group, pr }: { group: Group; pr: number }) {
   const sides = [
-    ...group.main.map((r, i) => ({
-      name: `main ${short(r.build.commit)} r${r.round ?? i + 1}`,
-      r,
-      color: MAIN_COLORS[i % 4],
-    })),
-    ...group.pr.map((r, i) => ({ name: `PR r${r.round ?? i + 1}`, r, color: PR_COLORS[i % 4] })),
+    { side: 'main' as const, runs: group.main },
+    { side: 'pr' as const, runs: group.pr },
   ]
-  const cpu = sides.filter((s) => s.r.cpu)
-  const fps = sides.filter((s) => s.r.fps.length && s.r.fpsWindow)
+  const fps = linesOf(sides, (r) =>
+    r.fps.length && r.fpsWindow ? { interval: r.fpsWindow, values: r.fps } : null,
+  )
+  const cpu = linesOf(sides, (r) =>
+    r.cpu ? { interval: r.cpu.interval, values: r.cpu.process } : null,
+  )
+  const memory = linesOf(sides, (r) =>
+    r.memory ? { interval: r.memory.interval, values: r.memory.rss } : null,
+  )
+  const { changes, noBase } = useMemo(() => changesOf(group.timedAll), [group.timedAll])
+  // the strip shows the case picked on the dot plot; before a pick, the largest change past the noise, else the
+  // largest change
+  const [picked, setPicked] = useState<Timed | null>(null)
+  const judged = changes.filter((c) => c.verdict === 'faster' || c.verdict === 'slower')
+  const largest = (from: typeof changes) =>
+    from.reduce<(typeof changes)[number] | null>(
+      (a, c) => (!a || Math.abs(c.change) > Math.abs(a.change) ? c : a),
+      null,
+    )
+  const shown = picked ?? largest(judged)?.timed ?? largest(changes)?.timed ?? null
   const faster = group.timed.filter((t) => t.verdict === 'faster').length
   const slower = group.timed.length - faster
   return (
-    <section className="space-y-4 rounded-xl border p-5">
+    <section className="space-y-5 rounded-xl border p-5">
       <h2 className="text-xl font-semibold">{group.subjectLabel}</h2>
       <p className="text-sm text-muted-foreground">{group.machineLabel}</p>
       <p className="text-sm">Main: {group.mainWhy}.</p>
@@ -190,6 +213,30 @@ function GroupBlock({ group, pr }: { group: Group; pr: number }) {
           )}
         </ul>
       )}
+      {group.kind === 'suite' && (
+        <ResultBars
+          runs={[
+            ...group.main.map((r, i) => ({
+              label: `${runNames('main', group.main)[i]} (${r.id})`,
+              counts: group.counts.main[i],
+            })),
+            ...group.pr.map((r, i) => ({
+              label: `${runNames('pr', group.pr)[i]} (${r.id})`,
+              counts: group.counts.pr[i],
+            })),
+          ]}
+        />
+      )}
+      {changes.length > 0 && (
+        <ChangeDotPlot
+          changes={changes}
+          noBase={noBase.length}
+          pr={pr}
+          selected={shown}
+          onSelect={setPicked}
+        />
+      )}
+      {shown && <CaseStrip timed={shown} pr={pr} />}
       {group.changed.length > 0 && (
         <CaseTable
           head={['Case', 'main', `PR #${pr}`]}
@@ -224,27 +271,25 @@ function GroupBlock({ group, pr }: { group: Group; pr: number }) {
           {group.fps.pr.map((v) => num(v)).join(', ')}. PR is {VERDICT[group.fps.verdict]}.
         </p>
       )}
-      {(fps.length > 0 || cpu.length > 0) && (
-        <p className="text-sm text-muted-foreground">
-          Each chart runs by the seconds into the run.
-        </p>
-      )}
       {fps.length > 0 && (
-        <SeriesLineChart
-          series={fps.map((s) =>
-            overTime(s.name, s.color, s.r.fps, s.r.fpsWindow as number, ' fps'),
-          )}
-          yLabel="fps (higher is better)"
-          yMin={0}
+        <TimeSeries
+          label="Frames a second over each run (higher is better)"
+          unit=" fps"
+          lines={fps}
         />
       )}
       {cpu.length > 0 && (
-        <SeriesLineChart
-          series={cpu.map((s) =>
-            overTime(s.name, s.color, s.r.cpu!.process, s.r.cpu!.interval, '%'),
-          )}
-          yLabel="CPU % of one core"
-          yMin={0}
+        <TimeSeries
+          label="CPU over each run, % of one core (lower is better for the same work)"
+          unit="%"
+          lines={cpu}
+        />
+      )}
+      {memory.length > 0 && (
+        <TimeSeries
+          label="Memory over each run, resident MiB (lower is better)"
+          unit=" MiB"
+          lines={memory}
         />
       )}
     </section>

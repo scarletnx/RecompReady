@@ -19,6 +19,7 @@ export interface RunRow {
   fps: number[]
   fpsWindow: number | null
   cpu: { interval: number; process: number[]; threads: Record<string, number[]> } | null
+  memory: { interval: number; rss: number[] } | null
   source: string | null
 }
 
@@ -76,6 +77,7 @@ export function rowOf(run: RecompRun): RunRow {
           threads: run.cpu.threads ?? {},
         }
       : null,
+    memory: run.memory ? { interval: run.memory.interval_s, rss: run.memory.rss_mib } : null,
     source: run.source?.url ?? null,
   }
 }
@@ -122,6 +124,8 @@ export interface Timed {
   name: string
   main: number[]
   pr: number[]
+  mainIds: string[] // the run of each of main's values
+  prIds: string[]
   verdict: Verdict
 }
 export interface Group {
@@ -138,6 +142,7 @@ export interface Group {
   changed: CaseChange[]
   unstable: Unstable[]
   timed: Timed[] // the faster and the slower; the rest are the same within the noise, or of one round
+  timedAll: Timed[] // every case timed on both sides, whatever its verdict
   timedSame: number
   timedOneRound: number // timed on a side by one run alone: no verdict
   fps: { main: (number | null)[]; pr: (number | null)[]; verdict: Verdict } | null
@@ -193,6 +198,7 @@ export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
     changed: [],
     unstable: [],
     timed: [],
+    timedAll: [],
     timedSame: 0,
     timedOneRound: 0,
     fps: null,
@@ -212,13 +218,19 @@ export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
     return group
   }
   const byCase = (rows: RunRow[]) => {
-    const m = new Map<string, { suite: string; name: string; results: string[]; ms: number[] }>()
+    const m = new Map<
+      string,
+      { suite: string; name: string; results: string[]; ms: number[]; ids: string[] }
+    >()
     for (const row of rows)
       for (const c of row.cases) {
         const key = `${c.suite}\u0000${c.name}`
-        const e = m.get(key) ?? { suite: c.suite, name: c.name, results: [], ms: [] }
+        const e = m.get(key) ?? { suite: c.suite, name: c.name, results: [], ms: [], ids: [] }
         e.results.push(c.result)
-        if (typeof c.ms === 'number') e.ms.push(c.ms)
+        if (typeof c.ms === 'number') {
+          e.ms.push(c.ms)
+          e.ids.push(row.id)
+        }
         m.set(key, e)
       }
     return m
@@ -238,9 +250,19 @@ export function compareGroup(prRuns: RunRow[], mainRuns: RunRow[]): Group {
       group.changed.push({ suite: p.suite, name: p.name, main: mSet[0], pr: pSet[0] })
     if (p.ms.length && m.ms.length) {
       const verdict = verdictLowerBetter(m.ms, p.ms)
+      const timed = {
+        suite: p.suite,
+        name: p.name,
+        main: m.ms,
+        pr: p.ms,
+        mainIds: m.ids,
+        prIds: p.ids,
+        verdict,
+      }
+      group.timedAll.push(timed)
       if (verdict === 'same') group.timedSame += 1
       else if (verdict === 'one round') group.timedOneRound += 1
-      else group.timed.push({ suite: p.suite, name: p.name, main: m.ms, pr: p.ms, verdict })
+      else group.timed.push(timed)
     }
   }
   return group
